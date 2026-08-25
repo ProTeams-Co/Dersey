@@ -26,6 +26,7 @@ return [
     'coupon_user_limit_reached' => 'You have already used this coupon the maximum number of times allowed.',
     'coupon_first_order_only' => 'This coupon is valid for first orders only.',
     'coupon_not_applicable' => 'Nothing in your cart qualifies for this discount.',
+    'coupon_has_usages' => 'This coupon has been used in real orders and cannot be deleted - disable it instead.',
     'invalid_order_transition' => 'The order cannot change to that status.',
     'redirect_loop' => 'An unsafe redirect loop was detected and stopped.',
     'attribute_value_in_use' => 'This value is currently used by product variants. Remove that link first.',
