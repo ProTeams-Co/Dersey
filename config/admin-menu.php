@@ -65,7 +65,15 @@ return [
         'key' => 'discounts',
         'label' => 'admin.menu.discounts',
         'icon' => 'percent',
-        'route' => 'admin.discounts.index',
+        // Batch 3.5-A - this item was already seeded (pre-wired, same
+        // "coming soon" pattern as orders was before Batch 3.4), just
+        // pointing at a route name the actual screen never registers -
+        // "discounts" is this project's permission-resource name for the
+        // coupon feature (RolePermissionSeeder's discounts.* permissions,
+        // see CouponPolicy), while the controller/routes are named after
+        // the model (CouponsController, admin.coupons.*). Corrected here,
+        // not by adding a second, redundant menu entry.
+        'route' => 'admin.coupons.index',
         'permission' => 'discounts.view',
     ],
     [

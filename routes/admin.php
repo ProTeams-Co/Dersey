@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\ResetPasswordController;
 use App\Http\Controllers\Admin\BrandsController;
 use App\Http\Controllers\Admin\CategoriesController;
+use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\InventoryMovementsController;
@@ -151,5 +152,15 @@ Route::middleware(['admin.auth', 'admin.active'])->group(function (): void {
 
         Route::post('{id}/shipments', [OrderShipmentsController::class, 'store'])->name('shipments.store');
         Route::put('{id}/shipments/{shipmentId}', [OrderShipmentsController::class, 'update'])->name('shipments.update');
+    });
+
+    Route::prefix('coupons')->name('coupons.')->group(function (): void {
+        Route::get('/', [CouponsController::class, 'index'])->name('index');
+        Route::get('create', [CouponsController::class, 'create'])->name('create');
+        Route::post('/', [CouponsController::class, 'store'])->name('store');
+        Route::get('{id}/edit', [CouponsController::class, 'edit'])->name('edit');
+        Route::put('{id}', [CouponsController::class, 'update'])->name('update');
+        Route::delete('{id}', [CouponsController::class, 'destroy'])->name('destroy');
+        Route::post('{id}/toggle', [CouponsController::class, 'toggle'])->name('toggle');
     });
 });
