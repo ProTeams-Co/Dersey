@@ -69,8 +69,19 @@ class BrandsController extends AdminController
         return $rules;
     }
 
+    /**
+     * Batch 3.5-B-fix - guarded like BannersController's own beforeSave():
+     * promoteUpload(null, ...) returns null, and assigning that straight
+     * into $data['logo'] whenever the field isn't a fresh upload used to
+     * wipe an existing logo on any edit that didn't touch the media
+     * picker. unset() instead leaves the column untouched by fill().
+     */
     protected function beforeSave(Model $model, array &$data): void
     {
-        $data['logo'] = $this->promoteUpload($data['logo'] ?? null, 'brands');
+        if (! empty($data['logo'] ?? null)) {
+            $data['logo'] = $this->promoteUpload($data['logo'], 'brands');
+        } else {
+            unset($data['logo']);
+        }
     }
 }

@@ -146,10 +146,27 @@ class CategoriesController extends AdminController
         return $rules;
     }
 
+    /**
+     * Batch 3.5-B-fix - guarded like BannersController's own beforeSave():
+     * promoteUpload(null, ...) returns null, and assigning that straight
+     * into $data['image']/$data['icon'] whenever a field isn't a fresh
+     * upload used to wipe the existing image/icon on any edit that didn't
+     * touch that media picker. unset() instead leaves the column untouched
+     * by fill().
+     */
     protected function beforeSave(Model $model, array &$data): void
     {
-        $data['image'] = $this->promoteUpload($data['image'] ?? null, 'categories');
-        $data['icon'] = $this->promoteUpload($data['icon'] ?? null, 'categories');
+        if (! empty($data['image'] ?? null)) {
+            $data['image'] = $this->promoteUpload($data['image'], 'categories');
+        } else {
+            unset($data['image']);
+        }
+
+        if (! empty($data['icon'] ?? null)) {
+            $data['icon'] = $this->promoteUpload($data['icon'], 'categories');
+        } else {
+            unset($data['icon']);
+        }
     }
 
     /**
