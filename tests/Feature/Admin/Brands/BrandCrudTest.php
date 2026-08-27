@@ -2,6 +2,8 @@
 
 use App\Models\Brand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -81,4 +83,57 @@ it('denies a non-permitted admin from viewing brands', function () {
     actingAdminWithRole('support');
 
     $this->get(route('admin.brands.index'))->assertForbidden();
+});
+
+/**
+ * Batch 3.5-B-fix - promoteUpload(null, ...) returns null, and
+ * BrandsController::beforeSave() used to assign that straight into
+ * $data['logo'] whenever the field wasn't a fresh upload - wiping an
+ * existing logo on any edit that didn't touch the media picker. Fixed by
+ * guarding with unset(), same pattern BannersController already used.
+ */
+it('keeps the existing logo when editing a brand without uploading a new one', function () {
+    Storage::fake('public');
+    actingAdminWithRole();
+    Storage::disk('public')->put('brands/existing-logo.jpg', 'bytes');
+    $brand = Brand::factory()->create(['logo' => 'brands/existing-logo.jpg']);
+
+    $this->put(route('admin.brands.update', $brand->id), [
+        'translations' => [
+            'ar' => ['name' => 'اسم معدّل', 'slug' => $brand->translate('ar')->slug],
+            'en' => ['name' => 'Edited name', 'slug' => $brand->translate('en')->slug],
+        ],
+        'is_active' => '1',
+        'is_featured' => '0',
+        'sort' => 0,
+    ])->assertRedirect();
+
+    expect(DB::table('brands')->where('id', $brand->id)->value('logo'))->toBe('brands/existing-logo.jpg');
+});
+
+it('replaces the logo when a new image is actually uploaded', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    actingAdminWithRole();
+    Storage::disk('public')->put('brands/old-logo.jpg', 'old bytes');
+    $brand = Brand::factory()->create(['logo' => 'brands/old-logo.jpg']);
+
+    $tempId = \Illuminate\Support\Str::uuid().'.jpg';
+    Storage::disk('local')->put('tmp-uploads/'.$tempId, 'new bytes');
+
+    $this->put(route('admin.brands.update', $brand->id), [
+        'logo' => $tempId,
+        'translations' => [
+            'ar' => ['name' => $brand->translate('ar')->name, 'slug' => $brand->translate('ar')->slug],
+            'en' => ['name' => $brand->translate('en')->name, 'slug' => $brand->translate('en')->slug],
+        ],
+        'is_active' => '1',
+        'is_featured' => '0',
+        'sort' => 0,
+    ])->assertRedirect();
+
+    $stored = DB::table('brands')->where('id', $brand->id)->value('logo');
+    expect($stored)->not->toBe('brands/old-logo.jpg')
+        ->and($stored)->toStartWith('brands/');
+    Storage::disk('public')->assertExists($stored);
 });

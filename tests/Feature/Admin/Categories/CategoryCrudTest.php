@@ -4,6 +4,7 @@ use App\Models\Category;
 use App\Models\Redirect;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -196,4 +197,72 @@ it('denies a non-permitted admin from viewing categories', function () {
     actingAdminWithRole('support');
 
     $this->get(route('admin.categories.index'))->assertForbidden();
+});
+
+/**
+ * Batch 3.5-B-fix - same promoteUpload(null, ...) === null bug as
+ * BrandsController's logo (see BrandCrudTest.php's own docblock), fixed
+ * the same way here for both image AND icon (CategoriesController::
+ * beforeSave() calls promoteUpload() twice, once per field).
+ */
+it('keeps the existing image when editing a category without uploading a new one', function () {
+    Storage::fake('public');
+    actingAdminWithRole();
+    Storage::disk('public')->put('categories/existing-image.jpg', 'bytes');
+    $category = Category::factory()->create(['image' => 'categories/existing-image.jpg']);
+
+    $this->put(route('admin.categories.update', $category->id), [
+        'translations' => [
+            'ar' => ['name' => 'اسم معدّل', 'slug' => $category->translate('ar')->slug],
+            'en' => ['name' => 'Edited name', 'slug' => $category->translate('en')->slug],
+        ],
+        'is_active' => '1',
+        'sort' => 0,
+    ])->assertRedirect();
+
+    expect(DB::table('categories')->where('id', $category->id)->value('image'))->toBe('categories/existing-image.jpg');
+});
+
+it('keeps the existing icon when editing a category without uploading a new one', function () {
+    Storage::fake('public');
+    actingAdminWithRole();
+    Storage::disk('public')->put('categories/existing-icon.svg', 'bytes');
+    $category = Category::factory()->create(['icon' => 'categories/existing-icon.svg']);
+
+    $this->put(route('admin.categories.update', $category->id), [
+        'translations' => [
+            'ar' => ['name' => 'اسم معدّل', 'slug' => $category->translate('ar')->slug],
+            'en' => ['name' => 'Edited name', 'slug' => $category->translate('en')->slug],
+        ],
+        'is_active' => '1',
+        'sort' => 0,
+    ])->assertRedirect();
+
+    expect(DB::table('categories')->where('id', $category->id)->value('icon'))->toBe('categories/existing-icon.svg');
+});
+
+it('replaces the category image when a new one is actually uploaded', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    actingAdminWithRole();
+    Storage::disk('public')->put('categories/old-image.jpg', 'old bytes');
+    $category = Category::factory()->create(['image' => 'categories/old-image.jpg']);
+
+    $tempId = \Illuminate\Support\Str::uuid().'.jpg';
+    Storage::disk('local')->put('tmp-uploads/'.$tempId, 'new bytes');
+
+    $this->put(route('admin.categories.update', $category->id), [
+        'image' => $tempId,
+        'translations' => [
+            'ar' => ['name' => $category->translate('ar')->name, 'slug' => $category->translate('ar')->slug],
+            'en' => ['name' => $category->translate('en')->name, 'slug' => $category->translate('en')->slug],
+        ],
+        'is_active' => '1',
+        'sort' => 0,
+    ])->assertRedirect();
+
+    $stored = DB::table('categories')->where('id', $category->id)->value('image');
+    expect($stored)->not->toBe('categories/old-image.jpg')
+        ->and($stored)->toStartWith('categories/');
+    Storage::disk('public')->assertExists($stored);
 });
