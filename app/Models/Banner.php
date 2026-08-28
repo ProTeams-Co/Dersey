@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Enums\BannerPosition;
 use App\Support\Traits\HasTranslations;
+use Database\Factories\BannerFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Banner extends Model
 {
-    use HasTranslations;
+    /** @use HasFactory<BannerFactory> */
+    use HasFactory, HasTranslations;
 
     protected $fillable = [
         'position',
