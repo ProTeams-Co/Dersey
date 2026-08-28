@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AttributesController;
 use App\Http\Controllers\Admin\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\ResetPasswordController;
+use App\Http\Controllers\Admin\BannersController;
 use App\Http\Controllers\Admin\BrandsController;
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\CouponsController;
@@ -162,5 +163,16 @@ Route::middleware(['admin.auth', 'admin.active'])->group(function (): void {
         Route::put('{id}', [CouponsController::class, 'update'])->name('update');
         Route::delete('{id}', [CouponsController::class, 'destroy'])->name('destroy');
         Route::post('{id}/toggle', [CouponsController::class, 'toggle'])->name('toggle');
+    });
+
+    Route::prefix('banners')->name('banners.')->group(function (): void {
+        Route::get('/', [BannersController::class, 'index'])->name('index');
+        Route::get('create', [BannersController::class, 'create'])->name('create');
+        Route::post('/', [BannersController::class, 'store'])->name('store');
+        Route::post('bulk-action', [BannersController::class, 'bulkAction'])->name('bulk-action');
+        Route::get('{id}/edit', [BannersController::class, 'edit'])->name('edit');
+        Route::put('{id}', [BannersController::class, 'update'])->name('update');
+        Route::delete('{id}', [BannersController::class, 'destroy'])->name('destroy');
+        Route::post('{id}/toggle', [BannersController::class, 'toggle'])->name('toggle');
     });
 });

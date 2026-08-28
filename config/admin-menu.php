@@ -77,6 +77,19 @@ return [
         'permission' => 'discounts.view',
     ],
     [
+        // Batch 3.5-B - a new top-level group (not a flat top-level
+        // 'banners' item) so Batch 3.5-C can add 'pages'/'posts' children
+        // to it without another menu restructure - both are content-type
+        // resources in the same broad sense a shopper never sees mixed
+        // with catalog/orders.
+        'key' => 'content',
+        'label' => 'admin.menu.content',
+        'icon' => 'image',
+        'children' => [
+            ['key' => 'banners', 'label' => 'admin.menu.banners', 'route' => 'admin.banners.index', 'permission' => 'banners.view'],
+        ],
+    ],
+    [
         'key' => 'settings',
         'label' => 'admin.menu.settings',
         'icon' => 'settings',
