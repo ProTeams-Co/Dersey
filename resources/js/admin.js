@@ -18,6 +18,7 @@ import CategoryTree from './admin/category-tree';
 import Repeater from './admin/repeater';
 import ProductForm from './admin/product-form';
 import DashboardChart from './admin/dashboard-chart';
+import ContentForm from './admin/content-form';
 
 $(function () {
     Toast.init();
@@ -37,6 +38,7 @@ $(function () {
     Repeater.init();
     ProductForm.init();
     DashboardChart.init();
+    ContentForm.init();
 
     Events.emit('admin:ready');
 });
