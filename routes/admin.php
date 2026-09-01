@@ -15,9 +15,13 @@ use App\Http\Controllers\Admin\InventoryMovementsController;
 use App\Http\Controllers\Admin\MediaUploadController;
 use App\Http\Controllers\Admin\OrderShipmentsController;
 use App\Http\Controllers\Admin\OrdersController;
+use App\Http\Controllers\Admin\PagesController;
+use App\Http\Controllers\Admin\PostCategoriesController;
+use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\ProductImagesController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProductVariantsController;
+use App\Http\Controllers\Admin\TagsController;
 use Illuminate\Support\Facades\Route;
 
 // This file is already registered under prefix('admin')->name('admin.') in
@@ -174,5 +178,43 @@ Route::middleware(['admin.auth', 'admin.active'])->group(function (): void {
         Route::put('{id}', [BannersController::class, 'update'])->name('update');
         Route::delete('{id}', [BannersController::class, 'destroy'])->name('destroy');
         Route::post('{id}/toggle', [BannersController::class, 'toggle'])->name('toggle');
+    });
+
+    Route::prefix('pages')->name('pages.')->group(function (): void {
+        Route::get('/', [PagesController::class, 'index'])->name('index');
+        Route::get('create', [PagesController::class, 'create'])->name('create');
+        Route::post('/', [PagesController::class, 'store'])->name('store');
+        Route::get('{id}/edit', [PagesController::class, 'edit'])->name('edit');
+        Route::put('{id}', [PagesController::class, 'update'])->name('update');
+        Route::delete('{id}', [PagesController::class, 'destroy'])->name('destroy');
+        Route::post('{id}/restore', [PagesController::class, 'restore'])->name('restore');
+    });
+
+    Route::prefix('posts')->name('posts.')->group(function (): void {
+        Route::get('/', [PostsController::class, 'index'])->name('index');
+        Route::get('create', [PostsController::class, 'create'])->name('create');
+        Route::post('/', [PostsController::class, 'store'])->name('store');
+        Route::get('{id}/edit', [PostsController::class, 'edit'])->name('edit');
+        Route::put('{id}', [PostsController::class, 'update'])->name('update');
+        Route::delete('{id}', [PostsController::class, 'destroy'])->name('destroy');
+        Route::post('{id}/restore', [PostsController::class, 'restore'])->name('restore');
+    });
+
+    Route::prefix('post-categories')->name('post-categories.')->group(function (): void {
+        Route::get('/', [PostCategoriesController::class, 'index'])->name('index');
+        Route::get('create', [PostCategoriesController::class, 'create'])->name('create');
+        Route::post('/', [PostCategoriesController::class, 'store'])->name('store');
+        Route::get('{id}/edit', [PostCategoriesController::class, 'edit'])->name('edit');
+        Route::put('{id}', [PostCategoriesController::class, 'update'])->name('update');
+        Route::delete('{id}', [PostCategoriesController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('tags')->name('tags.')->group(function (): void {
+        Route::get('/', [TagsController::class, 'index'])->name('index');
+        Route::get('create', [TagsController::class, 'create'])->name('create');
+        Route::post('/', [TagsController::class, 'store'])->name('store');
+        Route::get('{id}/edit', [TagsController::class, 'edit'])->name('edit');
+        Route::put('{id}', [TagsController::class, 'update'])->name('update');
+        Route::delete('{id}', [TagsController::class, 'destroy'])->name('destroy');
     });
 });

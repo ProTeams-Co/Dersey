@@ -87,6 +87,15 @@ return [
         'icon' => 'image',
         'children' => [
             ['key' => 'banners', 'label' => 'admin.menu.banners', 'route' => 'admin.banners.index', 'permission' => 'banners.view'],
+            // Batch 3.5-C1 - pages/posts under `pages.view`/`posts.view`;
+            // post-categories and tags are sub-concerns of the posts
+            // screen (PostCategoryPolicy/TagPolicy both check posts.*),
+            // not independent permission resources, so they gate on
+            // `posts.view` too.
+            ['key' => 'pages', 'label' => 'admin.menu.pages', 'route' => 'admin.pages.index', 'permission' => 'pages.view'],
+            ['key' => 'posts', 'label' => 'admin.menu.posts', 'route' => 'admin.posts.index', 'permission' => 'posts.view'],
+            ['key' => 'post-categories', 'label' => 'admin.menu.post_categories', 'route' => 'admin.post-categories.index', 'permission' => 'posts.view'],
+            ['key' => 'tags', 'label' => 'admin.menu.tags', 'route' => 'admin.tags.index', 'permission' => 'posts.view'],
         ],
     ],
     [
