@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAutoSlug;
+use Database\Factories\PostTranslationFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PostTranslation extends Translation
 {
-    use HasAutoSlug;
+    /** @use HasFactory<PostTranslationFactory> */
+    use HasAutoSlug, HasFactory;
 
     protected $fillable = [
         'post_id',

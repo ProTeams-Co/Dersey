@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAutoSlug;
+use Database\Factories\PageTranslationFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PageTranslation extends Translation
 {
-    use HasAutoSlug;
+    /** @use HasFactory<PageTranslationFactory> */
+    use HasAutoSlug, HasFactory;
 
     protected $fillable = [
         'page_id',

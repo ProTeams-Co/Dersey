@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\PostStatus;
 use App\Support\Traits\HasSeo;
 use App\Support\Traits\HasTranslations;
+use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +15,8 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
-    use HasSeo, HasTranslations, SoftDeletes;
+    /** @use HasFactory<PostFactory> */
+    use HasFactory, HasSeo, HasTranslations, SoftDeletes;
 
     protected $fillable = [
         'post_category_id',

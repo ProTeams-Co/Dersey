@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Support\Traits\HasTranslations;
+use Database\Factories\TagFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class Tag extends Model
 {
-    use HasTranslations;
+    /** @use HasFactory<TagFactory> */
+    use HasFactory, HasTranslations;
 
     protected array $translatable = ['name', 'slug'];
 
