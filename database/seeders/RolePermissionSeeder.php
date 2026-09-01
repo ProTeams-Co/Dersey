@@ -23,7 +23,7 @@ class RolePermissionSeeder extends Seeder
     private const RESOURCES = [
         'products', 'categories', 'brands', 'attributes', 'orders', 'customers',
         'addresses', 'discounts', 'inventory', 'settings', 'admins', 'roles',
-        'banners',
+        'banners', 'pages', 'posts',
     ];
 
     private const ACTIONS = ['view', 'create', 'update', 'delete'];
@@ -66,7 +66,7 @@ class RolePermissionSeeder extends Seeder
             fn (string $name) => str_starts_with($name, 'roles.') || str_starts_with($name, 'admins.')
         ));
 
-        $managerResources = ['products', 'categories', 'brands', 'attributes', 'orders', 'customers', 'addresses', 'discounts', 'inventory', 'banners'];
+        $managerResources = ['products', 'categories', 'brands', 'attributes', 'orders', 'customers', 'addresses', 'discounts', 'inventory', 'banners', 'pages', 'posts'];
         $manager = Role::findOrCreate('manager', self::GUARD);
         $manager->syncPermissions($all->filter(function (string $name) use ($managerResources) {
             [$resource, $action] = explode('.', $name);
