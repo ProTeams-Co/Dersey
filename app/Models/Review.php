@@ -5,14 +5,19 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\ReviewStatus;
 use App\Observers\ReviewObserver;
+use Database\Factories\ReviewFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([ReviewObserver::class])]
 class Review extends Model
 {
+    /** @use HasFactory<ReviewFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'product_id',
         'user_id',
