@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Address;
+use App\Models\City;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -79,7 +80,7 @@ class OrderSeeder extends Seeder
     private function createOrder(ShippingMethod $shippingMethod): Order
     {
         $user = User::inRandomOrder()->first() ?? User::factory()->create();
-        $address = Address::factory()->create(['user_id' => $user->id]);
+        $address = $this->realAddressFor($user);
 
         $cart = $this->cartService->findOrCreateForUser($user);
 
@@ -96,6 +97,41 @@ class OrderSeeder extends Seeder
             paymentMethod: PaymentMethod::CashOnDelivery,
             user: $user,
         );
+    }
+
+    /**
+     * Not Address::factory()->create(['user_id' => ...]) - that factory's
+     * own definition() unconditionally does City::factory()->create()
+     * (deliberately, for test isolation - see AddressFactory's own
+     * docblock), which cascades into a brand new fake Governorate every
+     * single call. Overriding governorate_id/city_id on the factory call
+     * would NOT stop that: definition() still runs and still creates the
+     * throwaway rows, just with the result silently discarded in favor of
+     * the override. AddressFactory's default behavior must stay untouched
+     * (tests depend on it), so this bypasses the factory entirely and
+     * pins to a real, already-seeded city instead - the only way to get a
+     * real address here without the pollution (Batch 4.1, found in the
+     * Phase 3 closeout review: 37 governorates instead of 27, 10 of them
+     * fake district names with no shipping_zone_id).
+     */
+    private function realAddressFor(User $user): Address
+    {
+        $city = City::query()->inRandomOrder()->first();
+
+        return Address::create([
+            'user_id' => $user->id,
+            'label' => fake()->randomElement(['المنزل', 'الشغل']),
+            'full_name' => fake('ar_EG')->name(),
+            'phone' => '01'.fake()->randomElement([0, 1, 2, 5]).fake()->unique()->numerify('########'),
+            'governorate_id' => $city->governorate_id,
+            'city_id' => $city->id,
+            'street' => fake('ar_EG')->streetName(),
+            'building' => (string) fake()->numberBetween(1, 200),
+            'floor' => (string) fake()->numberBetween(1, 15),
+            'apartment' => (string) fake()->numberBetween(1, 20),
+            'landmark' => fake()->optional()->sentence(3),
+            'is_default' => false,
+        ]);
     }
 
     private function markPaid(Order $order): void
