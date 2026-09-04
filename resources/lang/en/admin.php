@@ -66,7 +66,8 @@ return [
         'no_recent_orders' => 'No orders yet.',
         'no_low_stock' => 'No products running low.',
         'view_all' => 'View all',
-        'demo_data_notice' => 'Chart data is temporary placeholder data.',
+        'no_access_title' => 'Nothing to show',
+        'no_access_description' => 'Your account has no permission to view any dashboard cards. Contact a system administrator if you need access.',
     ],
 
     'admins' => [
