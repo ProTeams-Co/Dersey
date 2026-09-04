@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\ProductImagesController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProductVariantsController;
 use App\Http\Controllers\Admin\ReviewsController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TagsController;
 use Illuminate\Support\Facades\Route;
 
@@ -226,5 +227,10 @@ Route::middleware(['admin.auth', 'admin.active'])->group(function (): void {
         Route::post('{id}/status', [ReviewsController::class, 'status'])->name('status');
         Route::post('{id}/reply', [ReviewsController::class, 'reply'])->name('reply');
         Route::delete('{id}/reply', [ReviewsController::class, 'destroyReply'])->name('reply.destroy');
+    });
+
+    Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::get('/', [SettingsController::class, 'index'])->name('index');
+        Route::put('/', [SettingsController::class, 'update'])->name('update');
     });
 });
