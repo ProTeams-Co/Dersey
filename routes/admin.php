@@ -28,8 +28,7 @@ use Illuminate\Support\Facades\Route;
 
 // This file is already registered under prefix('admin')->name('admin.') in
 // bootstrap/app.php - route names below are bare ("login", "dashboard", ...)
-// and resolve to "admin.login", "admin.dashboard", etc. Replaces the old
-// TODO(3.0) ping stub (and its admin.admin.ping double-prefix quirk).
+// and resolve to "admin.login", "admin.dashboard", etc.
 
 Route::middleware('admin.guest')->group(function (): void {
     Route::get('login', [LoginController::class, 'create'])->name('login');
