@@ -1,7 +1,3 @@
-@php
-    $categories = __('layout.categories');
-@endphp
-
 {{--
     Slides in from the logical start edge — right in Arabic, left in
     English — via `start-0` positioning plus a starting-style transform that
@@ -50,25 +46,31 @@
 
     <nav class="flex-1 overflow-y-auto px-2 py-2">
         <ul>
-            @foreach ($categories as $slug => $category)
+            @foreach ($categories as $category)
                 <li class="border-b border-line last:border-b-0">
                     <button
                         type="button"
-                        data-accordion-trigger="{{ $slug }}"
+                        data-accordion-trigger="{{ $category->id }}"
                         aria-expanded="false"
-                        aria-controls="mobile-accordion-{{ $slug }}"
+                        aria-controls="mobile-accordion-{{ $category->id }}"
                         class="flex w-full items-center justify-between px-2 py-3.5 text-start text-sm font-medium text-ink"
                     >
-                        {{ $category['name'] }}
+                        {{ $category->name }}
                         <svg data-accordion-chevron xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 transition-transform duration-150 ease-smooth motion-reduce:transition-none" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     </button>
-                    <ul id="mobile-accordion-{{ $slug }}" data-accordion-panel="{{ $slug }}" hidden class="pb-3 ps-4">
-                        @foreach ($category['subcategories'] as $subcategory)
+                    {{-- TODO(4.3): real category route once seoPath()/routes exist - id/slug carried in data-* until then. --}}
+                    <ul id="mobile-accordion-{{ $category->id }}" data-accordion-panel="{{ $category->id }}" hidden class="pb-3 ps-4">
+                        @foreach ($category->children as $subcategory)
                             <li>
-                                <a href="#" class="block px-2 py-2 text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none">
-                                    {{ $subcategory }}
+                                <a
+                                    href="#"
+                                    data-category-id="{{ $subcategory->id }}"
+                                    data-category-slug="{{ $subcategory->slug }}"
+                                    class="block px-2 py-2 text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none"
+                                >
+                                    {{ $subcategory->name }}
                                 </a>
                             </li>
                         @endforeach
