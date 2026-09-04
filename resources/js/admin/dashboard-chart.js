@@ -18,6 +18,25 @@ function init() {
         // computed value has to be read out as a real color string first.
         const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
 
+        // Chart data is real piasters straight from the database
+        // (DashboardController::salesChart(), Batch 3.6-B) - never a
+        // float in PHP (CLAUDE.md §3). moneyLabels is the one place
+        // that IS money() output, rendered server-side per data point -
+        // used verbatim for the tooltip below, not reimplemented here.
+        const moneyLabels = JSON.parse(canvas.dataset.chartMoneyLabels);
+
+        // Chart.js generates its own round-number y-axis ticks that
+        // don't line up with the 7 known data points, so money() can't
+        // pre-format these - this mirrors Money::format()'s Arabic
+        // branch (intdiv + zero-padded remainder, no float) for
+        // display only, never fed back into any stored/computed value.
+        const formatMinorAsEgp = (minor) => {
+            const major = Math.trunc(minor / 100);
+            const fraction = String(Math.abs(minor) % 100).padStart(2, '0');
+
+            return `${major}.${fraction} ج.م`;
+        };
+
         new Chart(canvas, {
             type: 'line',
             data: {
@@ -30,8 +49,22 @@ function init() {
                 }],
             },
             options: {
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => moneyLabels[context.dataIndex],
+                        },
+                    },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: formatMinorAsEgp,
+                        },
+                    },
+                },
             },
         });
     });
