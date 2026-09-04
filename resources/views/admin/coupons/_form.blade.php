@@ -70,8 +70,14 @@
             :error="$errors->first('max_discount_amount')"
         />
 
-        <input type="hidden" name="first_order_only" value="0">
-        <x-form.toggle name="first_order_only" :label="__('admin.coupons.field_first_order_only')" :checked="old('first_order_only', $model->first_order_only ?? false)" />
+        {{--
+            first_order_only deliberately absent (Batch 4.1, CLAUDE.md §19) -
+            CouponService::validate() already skips this check silently
+            whenever there's no logged-in user, and with no customer auth
+            yet every checkout is a guest. A toggle with no real effect is a
+            control that lies about doing something - see store.
+            maintenance_mode's identical precedent (Batch 3.6-A).
+        --}}
     </x-admin.section>
 
     <x-admin.section :title="__('admin.coupons.section_usage_limits')">

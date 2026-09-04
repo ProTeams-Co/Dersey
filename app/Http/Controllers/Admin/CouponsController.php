@@ -138,6 +138,18 @@ class CouponsController extends AdminController
     }
 
     /**
+     * `first_order_only` deliberately has no rule here (Batch 4.1, same
+     * reasoning as `maintenance_mode`'s exclusion from config/admin-
+     * settings.php in Batch 3.6-A) - CouponService::validate() already
+     * skips this check silently whenever $user is null, and with no
+     * customer auth yet every checkout is a guest, so the setting has no
+     * real effect right now. A toggle with no effect is a control that
+     * lies about doing something. validate() only returns keys with a
+     * rule defined, so any `first_order_only` in the request body is
+     * dropped before it ever reaches beforeSave()/the model - the column
+     * and any existing row values are untouched, only the admin form's
+     * ability to change it going forward is gone. See CLAUDE.md §19.
+     *
      * @return array<string, mixed>
      */
     protected function rules(?Model $model = null): array
@@ -166,7 +178,6 @@ class CouponsController extends AdminController
             'max_discount_amount' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
             'usage_limit' => ['nullable', 'integer', 'min:1'],
             'usage_limit_per_user' => ['nullable', 'integer', 'min:1'],
-            'first_order_only' => ['boolean'],
             'is_active' => ['boolean'],
             'starts_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after:starts_at'],
