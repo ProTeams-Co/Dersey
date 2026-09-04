@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\ProductImagesController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProductVariantsController;
+use App\Http\Controllers\Admin\ReviewsController;
 use App\Http\Controllers\Admin\TagsController;
 use Illuminate\Support\Facades\Route;
 
@@ -216,5 +217,14 @@ Route::middleware(['admin.auth', 'admin.active'])->group(function (): void {
         Route::get('{id}/edit', [TagsController::class, 'edit'])->name('edit');
         Route::put('{id}', [TagsController::class, 'update'])->name('update');
         Route::delete('{id}', [TagsController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('reviews')->name('reviews.')->group(function (): void {
+        Route::get('/', [ReviewsController::class, 'index'])->name('index');
+        Route::post('bulk-action', [ReviewsController::class, 'bulkAction'])->name('bulk-action');
+        Route::get('{id}', [ReviewsController::class, 'show'])->name('show');
+        Route::post('{id}/status', [ReviewsController::class, 'status'])->name('status');
+        Route::post('{id}/reply', [ReviewsController::class, 'reply'])->name('reply');
+        Route::delete('{id}/reply', [ReviewsController::class, 'destroyReply'])->name('reply.destroy');
     });
 });

@@ -99,6 +99,24 @@ return [
         ],
     ],
     [
+        // Batch 3.5-C2 decision - own top-level item, NOT a `content`
+        // child. `content`'s own docblock scopes itself to admin-AUTHORED
+        // content (pages/posts) - reviews are customer-authored content
+        // under moderation (approve/reject/reply), a fundamentally
+        // different workflow, and 3.5-C1's own inventory already noted
+        // `content`'s docblock never mentions reviews even in passing.
+        // Not under `customers` either - a review is about a PRODUCT, not
+        // a customer-account concern, and customers.* isn't even built
+        // yet (no CustomersController exists - confirmed by grep). A
+        // single flat item, not a group, since reviews has no sub-screens
+        // the way posts has categories/tags.
+        'key' => 'reviews',
+        'label' => 'admin.menu.reviews',
+        'icon' => 'star',
+        'route' => 'admin.reviews.index',
+        'permission' => 'reviews.view',
+    ],
+    [
         'key' => 'settings',
         'label' => 'admin.menu.settings',
         'icon' => 'settings',
