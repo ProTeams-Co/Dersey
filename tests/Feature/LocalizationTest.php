@@ -1,6 +1,13 @@
 <?php
 
 use App\Support\Lang\TranslationParityChecker;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+// Batch 4.1 - /ar and /en now depend on the real `categories` table
+// (header/footer/mobile-nav's real NavigationService, replacing the
+// static-array placeholder) - a plain TestCase with no migrated database
+// used to be enough here since these routes only rendered a static view.
+uses(RefreshDatabase::class);
 
 it('redirects the bare root with a 302, never a 301', function () {
     // Not assertRedirect('/ar') as an exact string — the target is a full
