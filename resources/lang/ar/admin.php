@@ -630,6 +630,25 @@ return [
         'replied_by' => 'رد :name بتاريخ :date',
     ],
 
+    'settings' => [
+        'title' => 'الإعدادات',
+        'env_notice' => 'إعدادات بوابة الدفع (Paymob) وتخزين الملفات (Cloudflare R2) مش هنا — دي متضبطة من ملف .env على السيرفر، مش من الشاشة دي.',
+        'group_store' => 'المتجر',
+        'group_contact' => 'التواصل',
+        'group_social' => 'التواصل الاجتماعي',
+        'field_store_name' => 'اسم المتجر',
+        'field_store_tagline_ar' => 'الشعار (عربي)',
+        'field_store_tagline_en' => 'الشعار (إنجليزي)',
+        'field_store_currency' => 'العملة',
+        'field_contact_email' => 'البريد الإلكتروني',
+        'field_contact_phone' => 'رقم الهاتف',
+        'field_contact_address_ar' => 'العنوان (عربي)',
+        'field_contact_address_en' => 'العنوان (إنجليزي)',
+        'field_social_instagram' => 'إنستجرام',
+        'field_social_facebook' => 'فيسبوك',
+        'field_social_x' => 'إكس (تويتر)',
+    ],
+
     'menu' => [
         'dashboard' => 'الرئيسية',
         'catalog' => 'الكتالوج',

@@ -630,6 +630,25 @@ return [
         'replied_by' => 'Replied by :name on :date',
     ],
 
+    'settings' => [
+        'title' => 'Settings',
+        'env_notice' => 'Payment gateway (Paymob) and file storage (Cloudflare R2) settings are not here — those are configured via the server .env file, not this screen.',
+        'group_store' => 'Store',
+        'group_contact' => 'Contact',
+        'group_social' => 'Social Media',
+        'field_store_name' => 'Store name',
+        'field_store_tagline_ar' => 'Tagline (Arabic)',
+        'field_store_tagline_en' => 'Tagline (English)',
+        'field_store_currency' => 'Currency',
+        'field_contact_email' => 'Email address',
+        'field_contact_phone' => 'Phone number',
+        'field_contact_address_ar' => 'Address (Arabic)',
+        'field_contact_address_en' => 'Address (English)',
+        'field_social_instagram' => 'Instagram',
+        'field_social_facebook' => 'Facebook',
+        'field_social_x' => 'X (Twitter)',
+    ],
+
     'menu' => [
         'dashboard' => 'Dashboard',
         'catalog' => 'Catalog',
