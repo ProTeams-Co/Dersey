@@ -1,6 +1,4 @@
-@php
-    $categories = __('layout.categories');
-@endphp
+@inject('settings', \App\Services\SettingsService::class)
 
 {{--
     sticky top-0 handles "stays pinned while scrolling" unconditionally, via
@@ -35,7 +33,7 @@
         <a href="{{ route('home') }}" class="shrink-0">
             <img
                 src="{{ asset('assets/logos/logo-green.svg') }}"
-                alt="{{ __('layout.footer.logo_alt') }}"
+                alt="{{ $settings->get('store.name') }}"
                 width="1078"
                 height="689"
                 class="h-9 w-auto"
@@ -43,16 +41,16 @@
         </a>
 
         <nav aria-label="{{ __('layout.nav.menu') }}" class="relative flex h-full items-center gap-1">
-            @foreach ($categories as $slug => $category)
+            @foreach ($categories as $category)
                 <div class="relative h-full">
                     <button
                         type="button"
-                        data-mega-trigger="{{ $slug }}"
+                        data-mega-trigger="{{ $category->id }}"
                         aria-expanded="false"
-                        aria-controls="mega-panel-{{ $slug }}"
+                        aria-controls="mega-panel-{{ $category->id }}"
                         class="flex h-full items-center gap-1 px-4 text-sm font-medium text-ink transition-colors duration-150 ease-smooth hover:text-primary motion-reduce:transition-none"
                     >
-                        {{ $category['name'] }}
+                        {{ $category->name }}
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
                         </svg>
@@ -134,7 +132,7 @@
         <a href="{{ route('home') }}">
             <img
                 src="{{ asset('assets/logos/logo-green.svg') }}"
-                alt="{{ __('layout.footer.logo_alt') }}"
+                alt="{{ $settings->get('store.name') }}"
                 width="1078"
                 height="689"
                 class="h-7 w-auto"

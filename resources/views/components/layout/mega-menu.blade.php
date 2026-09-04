@@ -21,16 +21,22 @@
     hidden
     class="absolute inset-x-0 top-full z-dropdown border-t border-line bg-canvas shadow-lg"
 >
-    @foreach ($categories as $slug => $category)
-        <div data-mega-panel="{{ $slug }}" hidden>
+    @foreach ($categories as $category)
+        <div data-mega-panel="{{ $category->id }}" hidden>
             <div class="container grid grid-cols-3 gap-8 py-8">
                 <div>
                     <h3 class="text-sm font-semibold text-ink">{{ __('layout.mega_menu.shop_by_type') }}</h3>
                     <ul class="mt-4 space-y-3">
-                        @foreach ($category['subcategories'] as $subcategory)
+                        {{-- TODO(4.3): real category route once seoPath()/routes exist - id/slug carried in data-* until then. --}}
+                        @foreach ($category->children as $subcategory)
                             <li>
-                                <a href="#" class="text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none">
-                                    {{ $subcategory }}
+                                <a
+                                    href="#"
+                                    data-category-id="{{ $subcategory->id }}"
+                                    data-category-slug="{{ $subcategory->slug }}"
+                                    class="text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none"
+                                >
+                                    {{ $subcategory->name }}
                                 </a>
                             </li>
                         @endforeach
