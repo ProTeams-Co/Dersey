@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Services\Catalog\NavigationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\CauserResolver;
 
@@ -39,6 +41,20 @@ class AppServiceProvider extends ServiceProvider
         // the storefront `web` guard for everything else.
         app(CauserResolver::class)->resolveUsing(
             fn () => Auth::guard('admin')->user() ?? Auth::guard('web')->user()
+        );
+
+        // Batch 4.1 - header/footer/mobile-nav all need the exact same
+        // real category tree ($categories). A View Composer binds it once
+        // per view name here instead of each of the 3 Blade files
+        // duplicating its own @inject + service call - NavigationService's
+        // own Cache::flexible() means the 3 composer firings a single
+        // page render triggers still cost at most 1 real query (the other
+        // 2 hit the cache), not 3.
+        View::composer(
+            ['components.layout.header', 'components.layout.footer', 'components.layout.mobile-nav'],
+            function ($view): void {
+                $view->with('categories', app(NavigationService::class)->tree(app()->getLocale()));
+            }
         );
     }
 }
