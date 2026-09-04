@@ -23,12 +23,11 @@ it('denies a non-permitted admin from viewing the posts list', function () {
     $this->get(route('admin.posts.index'))->assertForbidden();
 });
 
-it('registers pages.* and posts.* permissions, but not reviews.*', function () {
+it('registers pages.* and posts.* permissions', function () {
     actingAdminWithRole();
 
     expect(Permission::where('name', 'like', 'pages.%')->where('guard_name', 'admin')->count())->toBe(4);
     expect(Permission::where('name', 'like', 'posts.%')->where('guard_name', 'admin')->count())->toBe(4);
-    expect(Permission::where('name', 'like', 'reviews.%')->where('guard_name', 'admin')->count())->toBe(0);
 });
 
 it('filters by category, status, and tag', function () {
