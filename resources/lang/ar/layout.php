@@ -9,8 +9,15 @@ return [
     |
     | Header, navigation, drawers, search overlay, and footer — every string
     | rendered by resources/views/components/layout/* and their JS modules.
-    | Category/menu content here is placeholder structure for Batch 1.5 only,
-    | not real catalog data.
+    | Footer contact info and footer service links are NOT here (Batch
+    | 4.1) — they come from SettingsService/Page respectively. `categories`
+    | below is STILL the Batch 1.5 placeholder, on purpose - header/footer/
+    | mobile-nav all read real Category data now (Batch 4.1), but
+    | cart-drawer.blade.php still uses this array for its own placeholder
+    | line items (explicitly out of scope this batch, staying fake until
+    | Batch 4.4 wires it to a real cart) - removing it here would have
+    | broken that file. search.popular_terms is also still placeholder
+    | (search needs a live endpoint first, separate batch).
     |
     */
 
@@ -91,28 +98,17 @@ return [
     ],
 
     'footer' => [
-        'logo_alt' => 'Dersey',
         'ptc_logo_alt' => 'Pro Teams Co.',
-        'copyright' => '© :year Dersey. كل الحقوق محفوظة.',
+        'copyright' => '© :year :name. كل الحقوق محفوظة.',
 
         'about_heading' => 'عن المتجر',
         'about_text' => 'Dersey متجر أزياء إلكتروني للسوق المصري — تشكيلات مختارة بعناية بجودة وسعر عادل.',
 
         'customer_service_heading' => 'خدمة العملاء',
-        'customer_service_links' => [
-            'faq' => 'الأسئلة الشائعة',
-            'shipping' => 'الشحن والتوصيل',
-            'returns' => 'سياسة الاستبدال',
-            'size_guide' => 'دليل المقاسات',
-            'contact_us' => 'تواصل معنا',
-        ],
 
         'categories_heading' => 'التصنيفات',
 
         'contact_heading' => 'تواصل',
-        'contact_email' => 'support@dersey.com',
-        'contact_phone' => '19000',
-        'contact_address' => 'القاهرة، مصر',
 
         'newsletter_heading' => 'النشرة البريدية',
         'newsletter_description' => 'اشترك عشان توصلك عروضنا الجديدة أول بأول.',

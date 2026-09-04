@@ -9,8 +9,15 @@ return [
     |
     | Header, navigation, drawers, search overlay, and footer — every string
     | rendered by resources/views/components/layout/* and their JS modules.
-    | Category/menu content here is placeholder structure for Batch 1.5 only,
-    | not real catalog data.
+    | Footer contact info and footer service links are NOT here (Batch
+    | 4.1) — they come from SettingsService/Page respectively. `categories`
+    | below is STILL the Batch 1.5 placeholder, on purpose - header/footer/
+    | mobile-nav all read real Category data now (Batch 4.1), but
+    | cart-drawer.blade.php still uses this array for its own placeholder
+    | line items (explicitly out of scope this batch, staying fake until
+    | Batch 4.4 wires it to a real cart) - removing it here would have
+    | broken that file. search.popular_terms is also still placeholder
+    | (search needs a live endpoint first, separate batch).
     |
     */
 
@@ -91,28 +98,17 @@ return [
     ],
 
     'footer' => [
-        'logo_alt' => 'Dersey',
         'ptc_logo_alt' => 'Pro Teams Co.',
-        'copyright' => '© :year Dersey. All rights reserved.',
+        'copyright' => '© :year :name. All rights reserved.',
 
         'about_heading' => 'About Dersey',
         'about_text' => 'Dersey is an online fashion store for the Egyptian market — carefully curated collections at fair prices.',
 
         'customer_service_heading' => 'Customer Service',
-        'customer_service_links' => [
-            'faq' => 'FAQ',
-            'shipping' => 'Shipping & Delivery',
-            'returns' => 'Exchange Policy',
-            'size_guide' => 'Size Guide',
-            'contact_us' => 'Contact Us',
-        ],
 
         'categories_heading' => 'Categories',
 
         'contact_heading' => 'Contact',
-        'contact_email' => 'support@dersey.com',
-        'contact_phone' => '19000',
-        'contact_address' => 'Cairo, Egypt',
 
         'newsletter_heading' => 'Newsletter',
         'newsletter_description' => 'Subscribe to get our latest offers first.',
