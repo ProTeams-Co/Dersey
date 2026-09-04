@@ -150,6 +150,7 @@ Stack: Laravel 12 · PHP 8.2+ · MySQL 8 (`utf8mb4_unicode_ci`) · Redis · Tail
 - **حقول الصور المفردة**: `promoteUpload(null, ...)` بترجّع `null`، فأي `beforeSave()` بيسند نتيجتها مباشرة بيمسح الصورة عند التعديل. كل الكنترولرات بتحرس بـ `unset()` لما الحقل ميتبعتش. **اتصلح في 3.5-B.**
 - **`Page` بتخزّن `meta_title`/`meta_description` كأعمدة على `page_translations`، مش عبر `HasSeo`/`seo_metas` زي `Product`/`Category`/`Post`** — مقصود (Batch 3.5-C1، قرار 1) — الصفحات محتواها ثابت ومفيش داعي لطبقة SEO منفصلة.
 - **جدولة نشر المدونة محتاجة `php artisan schedule:work` شغّال محليًا** — `PublishScheduledPostsJob` مسجَّل في `routes/console.php` (`Schedule::job(...)->everyMinute()`, Batch 3.5-C1)، بس Laravel نفسه ملوش أي آلية تشغّل الجدول ده تلقائيًا من غير عملية `schedule:work` (أو cron حقيقي بيصدّر `schedule:run` كل دقيقة) شغّالة. **ده غير مرتبط بمشكلة Horizon على Windows** (§1) — الـ scheduler نفسه مالوش اعتمادية على `ext-pcntl`/`ext-posix`، بس برضه محتاج عملية منفصلة شغّالة عشان `PostStatus::Scheduled` يتحوّل فعليًا لـ `Published` في معاده.
+- **نص المراجعة (`rating`/`title`/`comment`/`images`) غير قابل للتعديل من الأدمن** — محتوى العميل. الأدمن بيوافق أو يرفض أو يرد بس (Batch 3.5-C2، قرار 1). مفيش أي حقل منهم في `ReviewsController::rules()`/أي فورم إداري — لو اتبعتوا في request بيتجاهَلوا تمامًا (مش موجودين في الـ validation أصلًا فمش بيوصلوا لـ `fill()`).
 
 ## 15. قواعد التسمية
 
