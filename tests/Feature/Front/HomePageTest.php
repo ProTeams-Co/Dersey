@@ -80,6 +80,38 @@ it('does not show an inactive or out-of-schedule banner', function () {
     $response->assertDontSee($notStarted->translate('ar')->title);
 });
 
+it('shows all 3 banner positions correctly from a single merged query', function () {
+    $hero = Banner::factory()->create(['position' => BannerPosition::Hero]);
+    $mid = Banner::factory()->create(['position' => BannerPosition::Mid, 'link' => 'https://example.com']);
+    $footer = Banner::factory()->create(['position' => BannerPosition::Footer, 'link' => 'https://example.com']);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $response = $this->get('/ar');
+    $bannerQueries = collect(DB::getQueryLog())->filter(
+        fn ($q) => str_contains($q['query'], 'from "banners"') || str_contains($q['query'], 'from `banners`')
+    );
+    DB::disableQueryLog();
+
+    $response->assertOk();
+    $response->assertSee($hero->translate('ar')->title);
+    // Mid/footer banners only render their `alt` as visible markup (an
+    // <img alt="...">, no title/subtitle text) - see home.blade.php.
+    $response->assertSee($mid->translate('ar')->alt, false);
+    $response->assertSee($footer->translate('ar')->alt, false);
+    // One query for all 3 positions, not one per position.
+    expect($bannerQueries)->toHaveCount(1);
+});
+
+it('does not show a Category-position banner anywhere on the home page', function () {
+    $categoryBanner = Banner::factory()->create(['position' => BannerPosition::Category]);
+
+    $response = $this->get('/ar');
+
+    $response->assertOk();
+    $response->assertDontSee($categoryBanner->translate('ar')->title);
+});
+
 it('shares the exact same category source as the header - no extra query for the home page section', function () {
     \App\Models\Category::factory()->count(3)->create();
 
