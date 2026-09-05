@@ -88,6 +88,7 @@ Stack: Laravel 12 · PHP 8.2+ · MySQL 8 (`utf8mb4_unicode_ci`) · Redis · Tail
 - حقول الإدخال والعناصر التفاعلية تستخدم `border-interactive` — ممنوع `border-line` (اللي هو للفواصل الزخرفية بس، تباينه أقل من 3:1).
 - أسماء الـ tokens في `theme.css` لازم تتبع namespaces بتاعة Tailwind v4 (`--color-*`, `--duration-*`, `--z-index-*`, `--ease-*`) — الاسم الدلالي لوحده مش كفاية، لو الـ namespace غلط الـ utility مش بتتولّد أصلًا والغلط بيعدي صامت. اتحقق دايمًا بفحص الـ CSS المولَّد فعليًا (`npm run build` + grep)، مش بالافتراض.
 - ألوان `DEFAULT` الدلالية (`--color-primary`, `--color-accent`, `--color-success`, `--color-warning`, `--color-danger`) لازم تتكتب كقيمة hex مباشرة، مش `var(--color-{name}-{anchor})` — Tailwind محتاج يحسب قيمة اللون statically عشان يولّد utilities الشفافية (`bg-primary/10`)؛ الإحالة عبر `var()` بتخليها تفشل تتولّد بصمت. القيمة لازم تفضل مطابقة لدرجة الـ anchor بالحرف.
+- **استثناء صريح واحد لبند منع الـ hex**: `AttributeValue.color_hex` (لون حقيقي حرّ بيدخله الأدمن لكل قيمة خاصية، زي لون variant منتج) بيتعرض بـ `style="background-color: ..."` inline في `x-product-card` (Batch 4.2) — مش عبر token. المنع الأصلي عن قيم تصميم النظام الثابتة (`theme.css`)؛ بيانات سجل حرة زي دي مفيش أي token في `theme.css` تتحط عليه أصلًا. ممنوع يتوسّع الاستثناء ده لأي حاجة تانية من غير قرار صريح.
 
 ## 10. قواعد الـ preload
 
