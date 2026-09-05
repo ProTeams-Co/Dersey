@@ -27,6 +27,7 @@ return [
     'remove' => 'Remove',
     'currency_symbol' => 'EGP',
     'language_switcher' => 'Language switcher',
+    'badge_new' => 'New',
 
     // Illustrates the 6-form range syntax trans_choice() needs for Arabic
     // (zero/one/two/few/many/other) — see resources/lang/ar/common.php for

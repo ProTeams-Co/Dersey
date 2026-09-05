@@ -27,6 +27,7 @@ return [
     'remove' => 'إزالة',
     'currency_symbol' => 'ج.م',
     'language_switcher' => 'مبدّل اللغة',
+    'badge_new' => 'جديد',
 
     /**
      * Arabic has 6 grammatical plural forms — collapsing this to Laravel's

@@ -4,21 +4,28 @@
     'originalPrice' => null,
     'image' => null,
     'imageAlt' => '',
+    'imageWidth' => null,
+    'imageHeight' => null,
     'discountPercent' => null,
     'colors' => [],
     'href' => '#',
+    'isNew' => false,
 ])
 
 @php
     /**
-     * No real product-color palette exists yet (no Color model this batch) —
-     * swatches are placeholders drawn from the existing semantic tokens, not
-     * arbitrary per-product hex. A caller passes a token key from this fixed
-     * set; anything else falls back to muted. Keeping this a closed PHP map
-     * (rather than interpolating an arbitrary token into a bg-{{ $token }}
-     * class string) is deliberate — Tailwind's build-time scanner only picks
-     * up class names that appear literally in source, and a dynamically
-     * interpolated one would silently generate no CSS at all.
+     * Two shapes a $colors entry can take: ['token' => ..., 'label' => ...]
+     * (a fixed design-system swatch, the original behavior) or
+     * ['hex' => ..., 'label' => ...] (a real AttributeValue.color_hex,
+     * Batch 4.2 - real product variant colors). The token map stays a
+     * closed PHP array on purpose (Tailwind's build-time scanner only
+     * picks up class names literally present in source - a dynamically
+     * interpolated bg-{{ $token }} would silently generate no CSS).
+     * `hex` bypasses that entirely via an inline style - CLAUDE.md's hex
+     * ban is about the design system's own fixed palette (theme.css),
+     * not arbitrary per-record data a real admin entered through
+     * AttributeValue.color_hex; there is no token this data could ever
+     * map onto. Documented as an explicit exception in CLAUDE.md §9.
      */
     $swatches = [
         'ink' => 'bg-ink',
@@ -42,13 +49,26 @@
                 <img
                     src="{{ $image }}"
                     alt="{{ $imageAlt }}"
+                    width="{{ $imageWidth }}"
+                    height="{{ $imageHeight }}"
                     loading="lazy"
                     class="h-full w-full object-cover transition-transform duration-350 ease-smooth group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
                 >
+            @else
+                {{-- No primary image at all - a real gap in the catalog data,
+                     not a loading state, so this is a permanent placeholder,
+                     not a skeleton. --}}
+                <div class="flex h-full w-full items-center justify-center text-muted" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                </div>
             @endif
 
             @if ($discountPercent)
                 <x-ui.badge variant="danger" class="absolute start-3 top-3">-{{ $discountPercent }}%</x-ui.badge>
+            @elseif ($isNew)
+                <x-ui.badge variant="success" class="absolute start-3 top-3">{{ __('common.badge_new') }}</x-ui.badge>
             @endif
 
             <button
@@ -78,10 +98,18 @@
             @if (count($colors))
                 <div class="mt-2 flex items-center gap-1.5">
                     @foreach ($colors as $color)
-                        <span
-                            class="h-3.5 w-3.5 rounded-full border border-line {{ $swatches[$color['token']] ?? $swatches['muted'] }}"
-                            title="{{ $color['label'] ?? '' }}"
-                        ></span>
+                        @if (isset($color['hex']))
+                            <span
+                                class="h-3.5 w-3.5 rounded-full border border-line"
+                                style="background-color: {{ $color['hex'] }}"
+                                title="{{ $color['label'] ?? '' }}"
+                            ></span>
+                        @else
+                            <span
+                                class="h-3.5 w-3.5 rounded-full border border-line {{ $swatches[$color['token']] ?? $swatches['muted'] }}"
+                                title="{{ $color['label'] ?? '' }}"
+                            ></span>
+                        @endif
                     @endforeach
                 </div>
             @endif
