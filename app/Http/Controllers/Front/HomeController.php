@@ -56,14 +56,23 @@ class HomeController extends Controller
             'title' => $tagline ? "{$storeName} - {$tagline}" : $storeName,
         ];
 
-        // A single banner, not a carousel - Swiper's use this batch is
-        // explicitly scoped to categories/products only (task's own rule),
-        // and no other carousel mechanism was requested, so multiple
-        // active Hero banners is a merchandising decision for later
-        // (which one "wins") rather than something this batch invents a
-        // slideshow for. First by `sort`, matching the admin's own
-        // ordering convention for banners.
-        $heroBanner = $this->bannersAt(BannerPosition::Hero)->first();
+        // One query for all 3 positions this page shows (not atPosition()
+        // x3) - grouped by position in PHP afterward. BannerPosition::
+        // Category is deliberately never in this list: nothing on the home
+        // page shows a category-position banner.
+        $bannersByPosition = $this->banners();
+
+        // A single banner per position, not a carousel - Swiper's use this
+        // batch is explicitly scoped to categories/products only (task's
+        // own rule), and no other carousel mechanism was requested, so
+        // multiple active banners at the same position is a merchandising
+        // decision for later (which one "wins") rather than something this
+        // batch invents a slideshow for. First by `sort` within the
+        // group - the single query below is already ordered by `sort`,
+        // and groupBy() preserves that relative order per group, so this
+        // matches the exact same "first by sort" behavior the old
+        // separate-query version had.
+        $heroBanner = $bannersByPosition->get(BannerPosition::Hero->value)?->first();
         if ($heroBanner) {
             $data['heroBanner'] = $heroBanner;
         }
@@ -73,7 +82,7 @@ class HomeController extends Controller
             $data['featuredProducts'] = $featuredProducts;
         }
 
-        $midBanner = $this->bannersAt(BannerPosition::Mid)->first();
+        $midBanner = $bannersByPosition->get(BannerPosition::Mid->value)?->first();
         if ($midBanner) {
             $data['midBanner'] = $midBanner;
         }
@@ -88,7 +97,7 @@ class HomeController extends Controller
             $data['posts'] = $posts;
         }
 
-        $footerBanner = $this->bannersAt(BannerPosition::Footer)->first();
+        $footerBanner = $bannersByPosition->get(BannerPosition::Footer->value)?->first();
         if ($footerBanner) {
             $data['footerBanner'] = $footerBanner;
         }
@@ -96,14 +105,18 @@ class HomeController extends Controller
         return view('front.home', $data);
     }
 
-    private function bannersAt(BannerPosition $position): EloquentCollection
+    /**
+     * @return Collection<string, EloquentCollection<int, Banner>>
+     */
+    private function banners(): Collection
     {
         return Banner::query()
             ->active()
-            ->atPosition($position)
+            ->whereIn('position', [BannerPosition::Hero, BannerPosition::Mid, BannerPosition::Footer])
             ->withCurrentTranslation()
             ->orderBy('sort')
-            ->get();
+            ->get()
+            ->groupBy(fn (Banner $banner) => $banner->position->value);
     }
 
     /**
