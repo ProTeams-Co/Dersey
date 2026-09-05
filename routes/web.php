@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Front\BannerClickController;
+use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\LocaleRedirectController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +10,12 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 // Bare root only — custom 302 to /ar or /en. Not handled by the package's
 // own hideDefaultLocaleInURL redirect (disabled — see config/laravellocalization.php).
 Route::get('/', LocaleRedirectController::class)->name('root');
+
+// Batch 4.2 - not inside the {locale} group below: the click itself isn't
+// locale-specific content (it just increments a counter and 302s), and
+// keeping it outside means a banner link survives a locale switch without
+// needing its own {locale} segment.
+Route::get('/banner/{banner}/click', BannerClickController::class)->name('front.banner.click');
 
 // Permanent component library preview — outside the locale system entirely
 // (like /admin: no {locale} prefix, no SetLocale), and gated to the local
@@ -44,8 +52,6 @@ foreach (array_keys(LaravelLocalization::getSupportedLocales()) as $locale) {
         'prefix' => $locale,
         'middleware' => ['localizationRedirect', 'localizationViewPath', SetLocale::class],
     ], function () {
-        Route::get('/', function () {
-            return view('welcome');
-        })->name('home');
+        Route::get('/', HomeController::class)->name('front.home');
     });
 }

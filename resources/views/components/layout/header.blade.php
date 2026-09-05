@@ -30,7 +30,7 @@
          — tablet gets the same condensed mobile row as phones instead.
     ============================================================ --}}
     <div class="container hidden h-20 items-center justify-between gap-8 lg:flex">
-        <a href="{{ route('home') }}" class="shrink-0">
+        <a href="{{ route('front.home') }}" class="shrink-0">
             <img
                 src="{{ asset('assets/logos/logo-green.svg') }}"
                 alt="{{ $settings->get('store.name') }}"
@@ -129,7 +129,7 @@
             </svg>
         </button>
 
-        <a href="{{ route('home') }}">
+        <a href="{{ route('front.home') }}">
             <img
                 src="{{ asset('assets/logos/logo-green.svg') }}"
                 alt="{{ $settings->get('store.name') }}"
