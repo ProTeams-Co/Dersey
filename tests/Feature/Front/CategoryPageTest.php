@@ -120,7 +120,11 @@ it('sorts by price ascending', function () {
 
     $response->assertOk();
     $content = $response->getContent();
-    expect(strpos($content, $cheap->translate('ar')->name))->toBeLessThan(strpos($content, $expensive->translate('ar')->name));
+
+    // By id, not name: the factory picks names at random, so both products
+    // can end up with the same one.
+    preg_match_all('/data-product-id="(\d+)"/', $content, $matches);
+    expect(array_map('intval', $matches[1]))->toBe([$cheap->id, $expensive->id]);
 });
 
 it('has a fixed query count regardless of product count (no N+1) - 12 vs 48, the page size boundary', function () {
