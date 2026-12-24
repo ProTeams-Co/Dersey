@@ -6,7 +6,7 @@
     // aspect-ratio comes from each placement's own design, not the
     // uploaded image's real size). Chosen once here so every <img> for
     // these fields still carries real width/height attributes.
-    $heroDimensions = ['width' => 1600, 'height' => 640];
+    $heroDimensions = ['width' => 2100, 'height' => 900];
     $midFooterDimensions = ['width' => 1600, 'height' => 400];
     $categoryDimensions = ['width' => 400, 'height' => 400];
     $postDimensions = ['width' => 640, 'height' => 400];
@@ -28,44 +28,52 @@
         {{-- ============================================================
              Hero
         ============================================================ --}}
-        <section class="relative overflow-hidden bg-surface">
-            <picture>
-                @if ($heroBanner->image_mobile)
-                    <source media="(max-width: 767px)" srcset="{{ $imageVariants->srcset('public', $heroBanner->image_mobile) ?? $imageVariants->url('public', $heroBanner->image_mobile) }}" sizes="100vw">
-                @endif
-                <x-ui.responsive-image
-                    :path="$heroBanner->image"
-                    sizes="100vw"
-                    alt="{{ $heroBanner->alt }}"
-                    fetchpriority="high"
-                    width="{{ $heroDimensions['width'] }}"
-                    height="{{ $heroDimensions['height'] }}"
-                    class="aspect-21/9 w-full object-cover md:aspect-[21/8]"
-                />
-            </picture>
+        <section class="relative">
+            {{-- The photo has its empty side at the right, where Arabic text
+                 starts. English starts at the left, so the photo is mirrored
+                 to bring the empty side there. On this wrapper, not the image:
+                 the image's own entrance animates its transform. --}}
+            <div class="overflow-hidden bg-surface ltr:-scale-x-100">
+                <picture>
+                    @if ($heroBanner->image_mobile)
+                        <source media="(max-width: 767px)" srcset="{{ $imageVariants->srcset('public', $heroBanner->image_mobile) ?? $imageVariants->url('public', $heroBanner->image_mobile) }}" sizes="100vw">
+                    @endif
+                    {{-- sizes: the photo is 21:9, so filling a square phone crop
+                         draws it 21/9 (about 234%) of the screen's width. --}}
+                    <x-ui.responsive-image
+                        :path="$heroBanner->image"
+                        sizes="(min-width: 768px) 100vw, 234vw"
+                        alt="{{ $heroBanner->alt }}"
+                        fetchpriority="high"
+                        width="{{ $heroDimensions['width'] }}"
+                        height="{{ $heroDimensions['height'] }}"
+                        class="aspect-square w-full animate-hero-image object-cover object-[25%_50%] motion-reduce:animate-none md:aspect-21/9 md:object-center"
+                    />
+                </picture>
+            </div>
 
             @if ($heroBanner->title || $heroBanner->subtitle || $heroBanner->button_text)
-                <div class="absolute inset-0 flex items-center bg-linear-to-t from-neutral-950/50 via-transparent to-transparent">
-                    <div class="container">
-                        <div class="max-w-lg">
-                            @if ($heroBanner->title)
-                                <h1 class="text-3xl font-semibold text-white md:text-5xl">{{ $heroBanner->title }}</h1>
-                            @endif
+                {{-- Below the photo on phones, over its empty side from md up. --}}
+                <div class="container pt-6 pb-8 md:absolute md:inset-0 md:flex md:items-center md:py-0">
+                    <div class="md:w-[46%]">
+                        @if ($heroBanner->title)
+                            <h1 class="animate-hero-text text-5xl font-semibold text-ink motion-reduce:animate-none md:text-4xl lg:text-6xl xl:text-7xl 2xl:text-8xl rtl:leading-[1.15] rtl:tracking-normal">{{ $heroBanner->title }}</h1>
+                        @endif
 
-                            @if ($heroBanner->subtitle)
-                                <p class="mt-3 text-base text-white/90 md:text-lg">{{ $heroBanner->subtitle }}</p>
-                            @endif
+                        @if ($heroBanner->subtitle)
+                            <p class="mt-2 animate-hero-text text-lg text-ink [animation-delay:120ms] motion-reduce:animate-none md:mt-4 lg:mt-6 lg:text-xl">{{ $heroBanner->subtitle }}</p>
+                        @endif
 
-                            @if ($heroBanner->button_text && $heroBanner->link)
-                                <x-ui.button
-                                    :href="route('front.banner.click', $heroBanner)"
-                                    size="lg"
-                                    class="mt-6"
-                                >
-                                    {{ $heroBanner->button_text }}
-                                </x-ui.button>
-                            @endif
-                        </div>
+                        @if ($heroBanner->button_text && $heroBanner->link)
+                            <x-ui.button
+                                :href="route('front.banner.click', $heroBanner)"
+                                variant="outline"
+                                size="lg"
+                                class="mt-5 animate-hero-text border-ink [animation-delay:240ms] motion-reduce:animate-none md:mt-8 lg:mt-10"
+                            >
+                                {{ $heroBanner->button_text }}
+                            </x-ui.button>
+                        @endif
                     </div>
                 </div>
             @endif

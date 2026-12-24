@@ -35,6 +35,31 @@
      */
     --font-heading: 'Clash Display', 'Alexandria', system-ui, sans-serif;
     --font-body: 'Satoshi', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+
+    /*
+     * Hero entrance. CSS rather than GSAP on purpose: it starts with the
+     * first paint, while the motion bundle only loads after window.load.
+     * `both` holds the first frame through each text element's delay; the
+     * photo has no delay and ends at its resting state, so it needs no fill.
+     * The photo never fades: it is the page's LCP element, and starting it at
+     * opacity 0 delays that paint. Always pair with motion-reduce:animate-none,
+     * which leaves the resting state.
+     */
+    --animate-hero-image: hero-image 1.2s var(--ease-smooth);
+    --animate-hero-text: hero-text 0.7s var(--ease-smooth) both;
+
+    @keyframes hero-image {
+        from {
+            transform: scale(1.04);
+        }
+    }
+
+    @keyframes hero-text {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+    }
 }
 
 @layer base {
