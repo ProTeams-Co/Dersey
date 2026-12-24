@@ -10,7 +10,7 @@
     $variants = [
         'primary' => 'bg-primary text-primary-foreground hover:bg-primary-700 active:bg-primary-900',
         'secondary' => 'bg-neutral-200 text-ink hover:bg-neutral-300 active:bg-neutral-400',
-        'outline' => 'border border-interactive bg-transparent text-ink hover:bg-surface active:bg-neutral-200',
+        'outline' => 'border border-border-interactive bg-transparent text-ink hover:bg-surface active:bg-neutral-200',
         'ghost' => 'bg-transparent text-ink hover:bg-surface active:bg-neutral-200',
         'danger' => 'bg-danger text-danger-foreground hover:bg-danger-700 active:bg-danger-900',
     ];

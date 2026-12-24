@@ -22,7 +22,7 @@
 
     <label
         for="{{ $id }}"
-        class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-interactive bg-canvas px-6 py-10 text-center transition-colors duration-150 ease-smooth hover:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-canvas motion-reduce:transition-none"
+        class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-interactive bg-canvas px-6 py-10 text-center transition-colors duration-150 ease-smooth hover:bg-surface has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-canvas motion-reduce:transition-none"
     >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 text-muted" aria-hidden="true">
             <path d="M12 15V3m0 0 4 4m-4-4L8 7" />

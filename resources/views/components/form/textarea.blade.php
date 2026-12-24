@@ -38,7 +38,7 @@
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
         {{ $attributes->except('value')->merge([
             'class' => 'w-full resize-y rounded-lg border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted motion-reduce:transition-none '
-                . ($error ? 'border-danger' : 'border-interactive'),
+                . ($error ? 'border-danger' : 'border-border-interactive'),
         ]) }}
     >{{ $value }}</textarea>
 

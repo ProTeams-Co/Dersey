@@ -50,7 +50,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="{{ __('admin.table.search_placeholder') }}"
-                    class="w-64 rounded-lg border border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+                    class="w-64 rounded-lg border border-border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
                 >
             </div>
         </form>
@@ -64,7 +64,7 @@
                         type="button"
                         data-bulk-action="{{ $action['key'] }}"
                         @if (! empty($action['confirm'])) data-confirm data-confirm-message="{{ __('admin.table.confirm_bulk_action') }}" @endif
-                        class="rounded-lg border border-interactive px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 ease-smooth hover:bg-surface motion-reduce:transition-none {{ ($action['variant'] ?? null) === 'danger' ? 'border-danger/30 text-danger hover:bg-danger/10' : '' }}"
+                        class="rounded-lg border border-border-interactive px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 ease-smooth hover:bg-surface motion-reduce:transition-none {{ ($action['variant'] ?? null) === 'danger' ? 'border-danger/30 text-danger hover:bg-danger/10' : '' }}"
                     >
                         {{ __($action['label']) }}
                     </button>
@@ -73,7 +73,7 @@
 
             <a
                 href="{{ url()->current() }}?{{ http_build_query([...request()->except('page'), 'export' => 1]) }}"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-interactive px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 ease-smooth hover:bg-surface motion-reduce:transition-none"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-border-interactive px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 ease-smooth hover:bg-surface motion-reduce:transition-none"
             >
                 <x-ui.icon name="download" class="h-4 w-4" />
                 {{ __('admin.table.export') }}

@@ -27,14 +27,14 @@
                         type="date"
                         name="filter[{{ $filter['key'] }}][from]"
                         value="{{ $applied[$filter['key']]['from'] ?? '' }}"
-                        class="rounded-lg border border-interactive bg-canvas px-2.5 py-2 text-sm text-ink"
+                        class="rounded-lg border border-border-interactive bg-canvas px-2.5 py-2 text-sm text-ink"
                     >
                     <span class="text-muted" aria-hidden="true">&ndash;</span>
                     <input
                         type="date"
                         name="filter[{{ $filter['key'] }}][to]"
                         value="{{ $applied[$filter['key']]['to'] ?? '' }}"
-                        class="rounded-lg border border-interactive bg-canvas px-2.5 py-2 text-sm text-ink"
+                        class="rounded-lg border border-border-interactive bg-canvas px-2.5 py-2 text-sm text-ink"
                     >
                 </div>
             @else
@@ -46,7 +46,7 @@
                     };
                 @endphp
 
-                <select name="filter[{{ $filter['key'] }}]" class="w-full rounded-lg border border-interactive bg-canvas px-3 py-2 text-sm text-ink">
+                <select name="filter[{{ $filter['key'] }}]" class="w-full rounded-lg border border-border-interactive bg-canvas px-3 py-2 text-sm text-ink">
                     <option value="">{{ __('admin.table.filters') }}</option>
                     @foreach ($options as $value => $optionLabel)
                         <option value="{{ $value }}" @selected(($applied[$filter['key']] ?? null) == $value)>{{ $optionLabel }}</option>

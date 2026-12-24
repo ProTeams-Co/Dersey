@@ -26,7 +26,7 @@
                     name="q"
                     value="{{ request('q') }}"
                     placeholder="{{ __('admin.table.search_placeholder') }}"
-                    class="w-full rounded-lg border border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+                    class="w-full rounded-lg border border-border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
                 >
             </div>
         </form>

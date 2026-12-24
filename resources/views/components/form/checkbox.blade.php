@@ -29,7 +29,7 @@
             @if ($checked) checked @endif
             @if ($indeterminate) data-indeterminate @endif
             {{ $attributes->merge([
-                'class' => 'peer h-4 w-4 shrink-0 appearance-none rounded border border-interactive bg-canvas transition-colors duration-150 ease-smooth checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none',
+                'class' => 'peer h-4 w-4 shrink-0 appearance-none rounded border border-border-interactive bg-canvas transition-colors duration-150 ease-smooth checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none',
             ]) }}
         >
         <svg class="pointer-events-none absolute inset-0 h-4 w-4 stroke-primary-foreground opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-0" viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

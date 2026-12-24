@@ -77,7 +77,7 @@
                 type="search"
                 data-variant-filter
                 placeholder="{{ __('admin.products.variant_filter_placeholder') }}"
-                class="w-56 rounded-lg border border-interactive bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="w-56 rounded-lg border border-border-interactive bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
 
             <span class="text-sm text-muted" data-variant-counts></span>
@@ -87,7 +87,7 @@
                     type="number" step="0.01" min="0"
                     data-variant-bulk-price
                     placeholder="{{ __('admin.products.variant_bulk_price_placeholder') }}"
-                    class="w-32 rounded-lg border border-interactive bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    class="w-32 rounded-lg border border-border-interactive bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                 <x-ui.button type="button" variant="outline" size="sm" data-variant-bulk-apply>{{ __('admin.products.variant_bulk_apply') }}</x-ui.button>
             </div>
@@ -120,7 +120,7 @@
                                     dir="ltr"
                                     data-variant-sku
                                     value="{{ $variant->sku }}"
-                                    class="w-36 rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    class="w-36 rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                             </td>
                             <td class="px-3 py-2">
@@ -129,7 +129,7 @@
                                     data-variant-price
                                     value="{{ $toDecimal($variant->price) }}"
                                     placeholder="{{ $toDecimal($model->base_price) }}"
-                                    class="w-24 rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    class="w-24 rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                             </td>
                             <td class="px-3 py-2">
@@ -137,7 +137,7 @@
                                     type="number" step="0.01" min="0"
                                     data-variant-compare-price
                                     value="{{ $toDecimal($variant->compare_at_price) }}"
-                                    class="w-24 rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    class="w-24 rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                             </td>
                             <td class="px-3 py-2">
@@ -147,7 +147,7 @@
                                         data-variant-initial-stock
                                         value="0"
                                         placeholder="{{ __('admin.products.variant_initial_stock_placeholder') }}"
-                                        class="w-24 rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        class="w-24 rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
                                 @else
                                     <span class="text-muted" title="{{ __('admin.products.variant_stock_readonly_hint') }}">{{ $variant->stock_quantity }}</span>

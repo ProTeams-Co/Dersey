@@ -10,7 +10,7 @@
     $id = $id ?? 'field-'.\Illuminate\Support\Str::random(8);
 @endphp
 
-<div data-quantity data-min="{{ $min }}" data-max="{{ $max }}" class="inline-flex items-center rounded-lg border border-interactive">
+<div data-quantity data-min="{{ $min }}" data-max="{{ $max }}" class="inline-flex items-center rounded-lg border border-border-interactive">
     <button
         type="button"
         data-action="quantity-decrease"
@@ -34,7 +34,7 @@
         aria-valuenow="{{ $value }}"
         {{ $attributes->merge([
             'value' => $value,
-            'class' => 'h-10 w-12 shrink-0 border-x border-interactive bg-canvas text-center text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none',
+            'class' => 'h-10 w-12 shrink-0 border-x border-border-interactive bg-canvas text-center text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none',
         ]) }}
     >
 

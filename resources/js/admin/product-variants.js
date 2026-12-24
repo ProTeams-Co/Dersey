@@ -71,7 +71,7 @@ function renderDefaultValueSelects($root) {
         const $select = $('<select>', {
             'data-variant-default-select': '',
             'data-attribute-id': attributeId,
-            class: 'rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink',
+            class: 'rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink',
         });
 
         selection[attributeId].forEach((valueId) => {

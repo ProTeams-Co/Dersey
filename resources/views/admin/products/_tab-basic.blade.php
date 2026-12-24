@@ -42,7 +42,7 @@
         @endphp
         <div>
             <p class="mb-1.5 block text-sm font-medium text-ink">{{ __('admin.products.field_category_ids') }}</p>
-            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-interactive p-3">
+            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-border-interactive p-3">
                 @foreach ($categoryOptions as $categoryId => $label)
                     @if ($categoryId !== $model->primary_category_id)
                         <label class="flex items-center gap-2 text-sm text-ink">

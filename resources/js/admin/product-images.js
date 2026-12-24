@@ -49,7 +49,7 @@ function buildPendingCard($root, tempId, filename) {
 
     const $colorSelect = $('<select>', {
         'data-image-color-select': '',
-        class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink',
+        class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink',
     }).html(optionsHtml);
     $card.append($colorSelect);
 
@@ -57,13 +57,13 @@ function buildPendingCard($root, tempId, filename) {
         type: 'text',
         'data-image-alt-ar': '',
         dir: 'rtl',
-        class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink',
+        class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink',
     });
     const $altEn = $('<input>', {
         type: 'text',
         'data-image-alt-en': '',
         dir: 'ltr',
-        class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink',
+        class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink',
     });
     $card.append($altAr, $altEn);
 
@@ -218,14 +218,14 @@ function buildCard(image, $root) {
 
     const $colorSelect = $('<select>', {
         'data-image-color-select': '',
-        class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink',
+        class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink',
     }).html(optionsHtml);
     if (image.color_value_id) $colorSelect.val(String(image.color_value_id));
     $card.append($colorSelect);
 
     $card.append(
-        $('<input>', { type: 'text', 'data-image-alt-ar': '', dir: 'rtl', value: image.alt?.ar || '', class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink' }),
-        $('<input>', { type: 'text', 'data-image-alt-en': '', dir: 'ltr', value: image.alt?.en || '', class: 'w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink' }),
+        $('<input>', { type: 'text', 'data-image-alt-ar': '', dir: 'rtl', value: image.alt?.ar || '', class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink' }),
+        $('<input>', { type: 'text', 'data-image-alt-en': '', dir: 'ltr', value: image.alt?.en || '', class: 'w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink' }),
         $('<button>', {
             type: 'button',
             'data-image-delete': '',

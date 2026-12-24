@@ -44,7 +44,7 @@
         alt="{{ $altAr }}"
     >
 
-    <select data-image-color-select class="w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink">
+    <select data-image-color-select class="w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink">
         <option value="">{{ __('admin.products.image_no_color_option') }}</option>
         @foreach ($colorOptions as $colorValue)
             <option value="{{ $colorValue->id }}" @selected($image->color_value_id === $colorValue->id)>
@@ -59,7 +59,7 @@
         value="{{ $altAr }}"
         placeholder="{{ __('admin.products.image_alt_ar_label') }}"
         dir="rtl"
-        class="w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink"
+        class="w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink"
     >
     <input
         type="text"
@@ -67,7 +67,7 @@
         value="{{ $altEn }}"
         placeholder="{{ __('admin.products.image_alt_en_label') }}"
         dir="ltr"
-        class="w-full rounded-lg border border-interactive bg-canvas px-2 py-1 text-sm text-ink"
+        class="w-full rounded-lg border border-border-interactive bg-canvas px-2 py-1 text-sm text-ink"
     >
 
     <button

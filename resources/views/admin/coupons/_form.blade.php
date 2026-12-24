@@ -124,7 +124,7 @@
 
         <div>
             <p class="mb-1.5 block text-sm font-medium text-ink">{{ __('admin.coupons.field_categories') }}</p>
-            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-interactive p-3">
+            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-border-interactive p-3">
                 @foreach ($categoryOptions as $categoryId => $label)
                     <label class="flex items-center gap-2 text-sm text-ink">
                         <input type="checkbox" name="category_ids[]" value="{{ $categoryId }}" @checked(in_array($categoryId, old('category_ids', $selectedCategoryIds ?? []), true))>
@@ -137,7 +137,7 @@
 
         <div class="mt-4">
             <p class="mb-1.5 block text-sm font-medium text-ink">{{ __('admin.coupons.field_products') }}</p>
-            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-interactive p-3">
+            <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-border-interactive p-3">
                 @foreach ($productOptions as $productId => $label)
                     <label class="flex items-center gap-2 text-sm text-ink">
                         <input type="checkbox" name="product_ids[]" value="{{ $productId }}" @checked(in_array($productId, old('product_ids', $selectedProductIds ?? []), true))>

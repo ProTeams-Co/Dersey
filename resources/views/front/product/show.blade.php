@@ -52,7 +52,7 @@
                             <button
                                 type="button"
                                 data-gallery-thumb="{{ $image['index'] }}"
-                                class="aspect-square overflow-hidden rounded-lg border border-line transition-colors duration-150 ease-smooth hover:border-interactive motion-reduce:transition-none"
+                                class="aspect-square overflow-hidden rounded-lg border border-line transition-colors duration-150 ease-smooth hover:border-border-interactive motion-reduce:transition-none"
                             >
                                 <img src="{{ $image['url'] }}" @if ($image['srcset']) srcset="{{ $image['srcset'] }}" sizes="(min-width: 1024px) 10vw, 20vw" @endif loading="lazy" alt="{{ $image['alt'] }}" width="{{ $image['width'] }}" height="{{ $image['height'] }}" class="h-full w-full object-cover">
                             </button>

@@ -36,7 +36,7 @@
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
             {{ $attributes->except('value')->merge([
                 'class' => 'w-full appearance-none rounded-lg border bg-canvas py-2.5 ps-3.5 pe-10 text-sm text-ink transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted motion-reduce:transition-none '
-                    . ($error ? 'border-danger' : 'border-interactive'),
+                    . ($error ? 'border-danger' : 'border-border-interactive'),
             ]) }}
         >
             @if ($placeholder)

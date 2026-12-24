@@ -23,7 +23,7 @@
                     id="admin-quick-search"
                     type="search"
                     placeholder="{{ __('admin.layout.search_placeholder') }}"
-                    class="w-56 rounded-lg border border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+                    class="w-56 rounded-lg border border-border-interactive bg-canvas py-2 ps-9 pe-3 text-sm text-ink placeholder:text-muted transition-colors duration-150 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
                 >
             </div>
         </form>

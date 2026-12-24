@@ -68,7 +68,7 @@
 </x-admin.section>
 
 <x-admin.section :title="__('admin.posts.field_tags')">
-    <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-interactive p-3">
+    <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-border-interactive p-3">
         @foreach ($tagOptions as $tagId => $label)
             <label class="flex items-center gap-2 text-sm text-ink">
                 <input type="checkbox" name="tag_ids[]" value="{{ $tagId }}" @checked(in_array($tagId, old('tag_ids', $selectedTagIds ?? []), true))>
