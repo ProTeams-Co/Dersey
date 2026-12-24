@@ -55,6 +55,12 @@ return [
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            // Pinned, not left to the server: MySQL converts TIMESTAMP columns using
+            // this, so data written under one value and read under another shifts by
+            // hours (e.g. a dump moved to a UTC server). An offset, because named zones
+            // need tables many servers lack. It must not change once there is data,
+            // and stays +02:00 in summer: PHP handles Cairo's daylight saving time.
+            'timezone' => '+02:00',
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
@@ -75,6 +81,12 @@ return [
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            // Pinned, not left to the server: MySQL converts TIMESTAMP columns using
+            // this, so data written under one value and read under another shifts by
+            // hours (e.g. a dump moved to a UTC server). An offset, because named zones
+            // need tables many servers lack. It must not change once there is data,
+            // and stays +02:00 in summer: PHP handles Cairo's daylight saving time.
+            'timezone' => '+02:00',
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
