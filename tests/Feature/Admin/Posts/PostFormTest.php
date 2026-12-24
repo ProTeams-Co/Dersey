@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\DomCrawler\Crawler;
 
 uses(RefreshDatabase::class);
 
@@ -120,4 +121,67 @@ it('leaves the existing featured_image untouched when editing without uploading 
     ])->assertRedirect();
 
     expect(DB::table('posts')->where('id', $post->id)->value('featured_image'))->toBe('posts/existing.jpg');
+});
+
+/**
+ * What the rendered form itself submits when nothing is touched, hidden
+ * placeholders included - a hand-written payload hides bugs in the form.
+ */
+function submittedPostForm(string $url): array
+{
+    $html = test()->get($url)->assertOk()->getContent();
+
+    $values = (new Crawler($html, 'http://localhost'))->filter('form[data-ajax-form]')->form()->getPhpValues();
+
+    // The crawler keeps a gap for each unchecked box; a browser doesn't.
+    $values['tag_ids'] = array_values($values['tag_ids']);
+
+    return $values;
+}
+
+it('saves the edit form exactly as rendered, keeping its tags', function () {
+    actingAdminWithRole();
+    $tags = Tag::factory()->count(2)->create();
+    $post = Post::factory()->create();
+    $post->tags()->sync($tags->modelKeys());
+
+    $form = submittedPostForm(route('admin.posts.edit', $post->id));
+    expect($form['tag_ids'])->toBe([(string) $tags[0]->id, (string) $tags[1]->id, '']);
+
+    $this->post(route('admin.posts.update', $post->id), $form, ['Accept' => 'application/json'])->assertOk();
+
+    expect($post->tags()->pluck('tags.id')->sort()->values()->all())->toBe($tags->modelKeys());
+});
+
+it('removes every tag when none is checked in the edit form', function () {
+    actingAdminWithRole();
+    $post = Post::factory()->create();
+    $post->tags()->sync([Tag::factory()->create()->id]);
+
+    $form = submittedPostForm(route('admin.posts.edit', $post->id));
+    $form['tag_ids'] = [''];
+
+    $this->post(route('admin.posts.update', $post->id), $form, ['Accept' => 'application/json'])->assertOk();
+
+    expect($post->tags()->count())->toBe(0);
+});
+
+it('creates a post from the create form with no tags checked', function () {
+    actingAdminWithRole();
+    Tag::factory()->create();
+
+    $form = array_replace_recursive(submittedPostForm(route('admin.posts.create')), validPostPayload());
+    expect($form['tag_ids'])->toBe(['']);
+
+    $this->post(route('admin.posts.store'), $form, ['Accept' => 'application/json'])->assertOk();
+
+    expect(Post::count())->toBe(1);
+});
+
+it('still rejects a tag that does not exist', function () {
+    actingAdminWithRole();
+
+    $this->postJson(route('admin.posts.store'), validPostPayload(['tag_ids' => ['999', '']]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('tag_ids.0');
 });

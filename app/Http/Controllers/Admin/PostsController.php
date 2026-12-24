@@ -22,7 +22,8 @@ use Illuminate\View\View;
 
 /**
  * Batch 3.5-C1 - index/create/store/edit/update/destroy come from
- * AdminController untouched. rules()/beforeSave()/afterSave() carry the
+ * AdminController; store()/update() only clean the tag checklist first (see
+ * sanitizeArrayInputs()). rules()/beforeSave()/afterSave() carry the
  * same weight ProductsController's own docblock describes: tag sync + SEO
  * sync (Post's own version of ProductService::syncRelations() - inlined
  * here rather than a dedicated service class, since Post only has ONE
@@ -84,6 +85,37 @@ class PostsController extends AdminController
         $model->restore();
 
         return $this->respond($request, redirect()->route('admin.posts.index'), __('admin.crud.restored'));
+    }
+
+    public function store(Request $request): JsonResponse|RedirectResponse
+    {
+        $this->sanitizeArrayInputs($request);
+
+        return parent::store($request);
+    }
+
+    public function update(Request $request, int|string $id): JsonResponse|RedirectResponse
+    {
+        $this->sanitizeArrayInputs($request);
+
+        return parent::update($request, $id);
+    }
+
+    /**
+     * Strips the checklist's own "nothing was checked" placeholder before
+     * validation, so the tag_ids.* rule never sees it - the same fix, for
+     * the same reason, as ProductsController::sanitizeArrayInputs().
+     */
+    private function sanitizeArrayInputs(Request $request): void
+    {
+        if ($request->has('tag_ids')) {
+            $request->merge([
+                'tag_ids' => collect($request->input('tag_ids', []))
+                    ->filter(fn ($id) => $id !== null && $id !== '')
+                    ->values()
+                    ->all(),
+            ]);
+        }
     }
 
     /**
