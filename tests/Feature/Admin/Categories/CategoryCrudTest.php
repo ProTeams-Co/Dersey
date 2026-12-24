@@ -131,10 +131,10 @@ it('auto-creates a redirect when a category slug changes through the admin edit 
         'sort' => 0,
     ]);
 
-    $redirect = Redirect::query()->where('from_path', "/ar/categories/{$oldSlug}")->first();
+    $redirect = Redirect::query()->where('from_path', "/ar/{$oldSlug}")->first();
 
     expect($redirect)->not->toBeNull()
-        ->and($redirect->to_path)->toBe('/ar/categories/brand-new-slug');
+        ->and($redirect->to_path)->toBe('/ar/brand-new-slug');
 });
 
 it('persists drag-and-drop order and re-parenting through the reorder endpoint', function () {
