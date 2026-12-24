@@ -43,5 +43,7 @@ return [
     'admin_image_delete_confirm' => 'Are you sure you want to delete this image?',
     'admin_image_limit_reached' => 'You have reached the maximum number of images.',
     'admin_image_upload_failed' => 'Image upload failed, try again.',
+    'product_in_stock' => 'In Stock',
+    'product_out_of_stock' => 'Currently Unavailable',
 
 ];

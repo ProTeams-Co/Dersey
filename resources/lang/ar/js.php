@@ -43,5 +43,7 @@ return [
     'admin_image_delete_confirm' => 'متأكد إنك عايز تحذف الصورة دي؟',
     'admin_image_limit_reached' => 'وصلت للحد الأقصى لعدد الصور.',
     'admin_image_upload_failed' => 'فشل رفع الصورة، حاول تاني.',
+    'product_in_stock' => 'متوفر',
+    'product_out_of_stock' => 'غير متوفر حاليًا',
 
 ];
