@@ -9,6 +9,7 @@ use App\Observers\ProductObserver;
 use App\Support\Traits\HasSeo;
 use App\Support\Traits\HasTranslations;
 use Database\Factories\ProductFactory;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -29,6 +30,8 @@ use InvalidArgumentException;
 #[ObservedBy([ProductObserver::class])]
 class Product extends Model
 {
+    public const REVIEWS_PER_PAGE = 10;
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory, HasSeo, HasTranslations, SoftDeletes;
 
@@ -127,16 +130,47 @@ class Product extends Model
     }
 
     /**
-     * TODO(4.x): the only place to change when real product show routes
-     * exist. The SEO plan calls for a flat path keyed off the category
-     * slug (/{locale}/{category-slug}/{product-slug}), not this
-     * placeholder - update the return here to match, and backfill every
-     * existing `redirects` row that was generated from the old convention
-     * (see CLAUDE.md's "التوجيهات التلقائية" note).
+     * Newest first, with id breaking ties so pages never repeat or skip a
+     * review. $page is explicit so a ?page= on the product URL is ignored.
      */
-    public static function seoPath(string $slug, string $locale): string
+    public function approvedReviewsPage(int $page = 1): Paginator
     {
-        return "/{$locale}/products/{$slug}";
+        return $this->reviews()
+            ->approved()
+            ->with('user:id,name')
+            ->latest()
+            ->orderByDesc('id')
+            ->simplePaginate(self::REVIEWS_PER_PAGE, page: $page);
+    }
+
+    /**
+     * The only place the product URL shape is decided (Batch 4.3's routing
+     * decision: /{locale}/{category-slug}/{product-slug}, keyed off the
+     * PRIMARY category only - a product reached via a different, valid
+     * secondary category 301s to this same path instead, see
+     * ProductController).
+     *
+     * Returns null when $product has no primary_category_id (a draft that
+     * publicationBlockers()/ProductService::changeStatus() would never let
+     * reach ProductStatus::Published through the real admin flow - see
+     * canBePublished(). Still reachable here from raw seed/factory data
+     * that bypasses changeStatus(), so this stays a real, checked case
+     * rather than an assumption). GeneratesSlugRedirect treats a null
+     * return as "skip this redirect, don't write anything" - not an error.
+     *
+     * $product's primaryCategory (+ its translations) must already be
+     * loaded - preventLazyLoading is on outside production, and this reads
+     * both.
+     */
+    public static function seoPath(Product $product, string $slug, string $locale): ?string
+    {
+        $categorySlug = $product->primaryCategory?->translate($locale)?->slug;
+
+        if ($categorySlug === null) {
+            return null;
+        }
+
+        return "/{$locale}/{$categorySlug}/{$slug}";
     }
 
     public function defaultSeoTitle(?string $locale = null): string

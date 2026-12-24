@@ -101,15 +101,18 @@ class Category extends Model
     }
 
     /**
-     * TODO(4.x): the only place to change when real category show routes
-     * exist. The SEO plan calls for a flat path (/{locale}/{category-slug}),
-     * not this placeholder - update the return here to match, and backfill
-     * every existing `redirects` row that was generated from the old
-     * convention (see CLAUDE.md's "التوجيهات التلقائية" note).
+     * The only place the category URL shape is decided (Batch 4.3's
+     * routing decision: /{locale}/{category-slug}, a single segment - any
+     * tree level, since category_translations.slug is unique per locale
+     * GLOBALLY, not scoped to a parent). $category is unused here (a
+     * category's own URL never needs anything beyond its own slug) but
+     * kept in the signature to match Product::seoPath()'s
+     * (Model $owner, string $slug, string $locale) shape - both are called
+     * identically by GeneratesSlugRedirect::handleSlugChange().
      */
-    public static function seoPath(string $slug, string $locale): string
+    public static function seoPath(Category $category, string $slug, string $locale): string
     {
-        return "/{$locale}/categories/{$slug}";
+        return "/{$locale}/{$slug}";
     }
 
     public function defaultSeoTitle(?string $locale = null): string
@@ -143,7 +146,7 @@ class Category extends Model
                 '@type' => 'ListItem',
                 'position' => $index + 1,
                 'name' => $translation?->name,
-                'item' => url("/{$locale}/categories/{$translation?->slug}"),
+                'item' => url(static::seoPath($category, $translation?->slug ?? '', $locale)),
             ];
         })->all();
 
