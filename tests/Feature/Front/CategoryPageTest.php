@@ -81,8 +81,9 @@ it('filters by price range', function () {
     $response = $this->get("/ar/{$slug}?price_max=200");
 
     $response->assertOk();
-    $response->assertSee($cheap->translate('ar')->name);
-    $response->assertDontSee($expensive->translate('ar')->name);
+    preg_match_all('/data-product-id="(\d+)"/', $response->getContent(), $matches);
+    $ids = array_map('intval', $matches[1]);
+    expect($ids)->toContain($cheap->id)->not->toContain($expensive->id);
 });
 
 it('filters by availability (in_stock)', function () {
@@ -100,8 +101,9 @@ it('filters by availability (in_stock)', function () {
     $response = $this->get("/ar/{$slug}?in_stock=1");
 
     $response->assertOk();
-    $response->assertSee($inStock->translate('ar')->name);
-    $response->assertDontSee($outOfStock->translate('ar')->name);
+    preg_match_all('/data-product-id="(\d+)"/', $response->getContent(), $matches);
+    $ids = array_map('intval', $matches[1]);
+    expect($ids)->toContain($inStock->id)->not->toContain($outOfStock->id);
 });
 
 it('sorts by price ascending', function () {
