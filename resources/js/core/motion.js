@@ -20,7 +20,12 @@ let lenis = null;
 function init() {
     gsap.registerPlugin(ScrollTrigger);
 
-    lenis = new Lenis({ autoRaf: false }); // driven by GSAP's ticker below, not Lenis's own rAF loop
+    lenis = new Lenis({
+        autoRaf: false, // driven by GSAP's ticker below, not Lenis's own rAF loop
+        // Leave wheel events inside an open drawer/modal to the browser, so
+        // its own content still scrolls while the page itself is stopped.
+        prevent: (node) => node.matches('[aria-modal="true"]'),
+    });
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -28,6 +33,21 @@ function init() {
         lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);
+
+    // A drawer can already be open by the time this file loads.
+    if (document.body.style.overflow === 'hidden') lenis.stop();
+}
+
+/**
+ * overflow:hidden alone doesn't hold the page still: Lenis scrolls it from
+ * JS, which ignores overflow. core/modal.js calls these around every layer.
+ */
+function stop() {
+    lenis?.stop();
+}
+
+function start() {
+    lenis?.start();
 }
 
 /**
@@ -36,4 +56,13 @@ function init() {
  * module instance — see modules/header.js — can register its own
  * ScrollTrigger without importing gsap a second time.
  */
-export default { init, gsap, ScrollTrigger };
+export default {
+    init,
+    stop,
+    start,
+    gsap,
+    ScrollTrigger,
+    get lenis() {
+        return lenis;
+    },
+};

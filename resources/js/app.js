@@ -13,10 +13,20 @@ window.Dersey = window.Dersey || {};
 window.Dersey.ajax = Ajax;
 window.Dersey.toast = Toast;
 window.Dersey.events = Events;
-// Read synchronously so it's available immediately, independent of whether
-// (or when) the motion bundle itself actually loads — see the window 'load'
-// handler below.
-window.Dersey.motion = { enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches };
+
+let resolveMotion;
+// `enabled` is read synchronously so it's available immediately, independent
+// of whether (or when) the motion bundle itself loads - see the window
+// 'load' handler below.
+// `ready` resolves to core/motion.js once it runs, or to null under reduced
+// motion; unlike the motion:ready event, it still answers a late subscriber.
+window.Dersey.motion = {
+    enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    ready: new Promise((resolve) => {
+        resolveMotion = resolve;
+    }),
+    core: null,
+};
 
 /**
  * Feature modules (cart, filters, ...) are none of this batch's business —
@@ -39,16 +49,24 @@ const modules = {
     'product-reviews': () => import('./modules/product-reviews'),
 };
 
+let modulesStarted = Promise.resolve();
+
 $(function () {
     Toast.init();
     Loader.init();
     Modal.init();
     Form.init();
 
-    Object.entries(modules).forEach(([name, load]) => {
-        if (!document.querySelector(`[data-module="${name}"]`)) return;
-        load().then((module) => module.default.init());
-    });
+    modulesStarted = Promise.all(
+        Object.entries(modules)
+            .filter(([name]) => document.querySelector(`[data-module="${name}"]`))
+            .map(([name, load]) =>
+                load()
+                    .then((module) => module.default.init())
+                    // One broken module must not hold motion back for the rest.
+                    .catch((error) => console.error(`Module "${name}" failed to start`, error))
+            )
+    );
 
     Events.emit('app:ready');
 });
@@ -60,13 +78,18 @@ $(function () {
 // prefers-reduced-motion, this branch never runs at all: the bundle is
 // never requested, not just skipped after downloading.
 $(window).on('load', function () {
-    if (!window.Dersey.motion.enabled) return;
+    if (!window.Dersey.motion.enabled) {
+        resolveMotion(null);
+        return;
+    }
 
-    import('./core/motion').then((module) => {
-        module.default.init();
-        // Lets an already-loaded module (e.g. modules/header.js) register its
-        // own ScrollTrigger off the same gsap/ScrollTrigger instance instead
-        // of importing motion.js a second time - see core/motion.js.
-        Events.emit('motion:ready', module.default);
+    // Waiting for the modules means every one of them has subscribed to
+    // motion:ready (e.g. modules/header.js) before it fires, however slowly
+    // its own file arrived.
+    Promise.all([import('./core/motion'), modulesStarted]).then(([{ default: motion }]) => {
+        motion.init();
+        window.Dersey.motion.core = motion;
+        Events.emit('motion:ready', motion);
+        resolveMotion(motion);
     });
 });

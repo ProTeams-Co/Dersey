@@ -44,8 +44,17 @@ function focusableIn($el) {
     return $el.find(FOCUSABLE_SELECTOR).filter(':visible');
 }
 
+// Smooth scrolling (core/motion.js) moves the page regardless of overflow, so
+// it has to be paused too. Absent under reduced motion, in the admin, and
+// until it has loaded - hence every step being optional.
+function smoothScroll() {
+    return window.Dersey?.motion?.core;
+}
+
 function lockScroll() {
     if (stack.length !== 1) return; // a lower layer already locked it
+
+    smoothScroll()?.stop();
 
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
@@ -54,6 +63,8 @@ function lockScroll() {
 
 function unlockScroll() {
     if (stack.length) return; // a lower layer is still open
+
+    smoothScroll()?.start();
 
     document.body.style.overflow = '';
     document.body.style.paddingInlineEnd = '';
