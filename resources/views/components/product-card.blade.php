@@ -3,6 +3,7 @@
     'price' => null,
     'originalPrice' => null,
     'image' => null,
+    'imageSrcset' => null,
     'imageAlt' => '',
     'imageWidth' => null,
     'imageHeight' => null,
@@ -10,6 +11,7 @@
     'colors' => [],
     'href' => '#',
     'isNew' => false,
+    'eager' => false, // true for cards visible without scrolling
 ])
 
 @php
@@ -48,21 +50,26 @@
             @if ($image)
                 <img
                     src="{{ $image }}"
+                    @if ($imageSrcset) srcset="{{ $imageSrcset }}" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" @endif
                     alt="{{ $imageAlt }}"
                     width="{{ $imageWidth }}"
                     height="{{ $imageHeight }}"
-                    loading="lazy"
+                    loading="{{ $eager ? 'eager' : 'lazy' }}"
                     class="h-full w-full object-cover transition-transform duration-350 ease-smooth group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
                 >
             @else
                 {{-- No primary image at all - a real gap in the catalog data,
-                     not a loading state, so this is a permanent placeholder,
-                     not a skeleton. --}}
-                <div class="flex h-full w-full items-center justify-center text-muted" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
-                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                    </svg>
-                </div>
+                     not a loading state, so this is a permanent placeholder
+                     (the shared on-brand one, not a bare icon), not a
+                     skeleton. --}}
+                <img
+                    src="{{ asset('assets/images/Image_placeholder_products.png') }}"
+                    alt="{{ $imageAlt }}"
+                    width="1200"
+                    height="1600"
+                    loading="{{ $eager ? 'eager' : 'lazy' }}"
+                    class="h-full w-full object-cover"
+                >
             @endif
 
             @if ($discountPercent)

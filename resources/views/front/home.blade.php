@@ -11,7 +11,15 @@
     $categoryDimensions = ['width' => 400, 'height' => 400];
     $postDimensions = ['width' => 640, 'height' => 400];
 
-    $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
+    $imageVariants = app(\App\Services\Media\ImageVariants::class);
+
+    // Static design assets (public/assets/images/) - not user uploads, so
+    // not served through any Storage disk. Real intrinsic size of each
+    // file (not the placement's own logical dimensions above) so the
+    // width/height attributes stay accurate for whichever asset actually
+    // renders.
+    $categoryPlaceholder = ['src' => asset('assets/images/Image_placeholder_category_header.png'), 'width' => 800, 'height' => 800];
+    $postPlaceholder = ['src' => asset('assets/images/Image_placeholder_blog.png'), 'width' => 1280, 'height' => 800];
 @endphp
 
 @section('content')
@@ -87,15 +95,17 @@
         <section class="relative overflow-hidden bg-surface">
             <picture>
                 @if ($heroBanner->image_mobile)
-                    <source media="(max-width: 767px)" srcset="{{ $disk->url($heroBanner->image_mobile) }}">
+                    <source media="(max-width: 767px)" srcset="{{ $imageVariants->srcset('public', $heroBanner->image_mobile) ?? $imageVariants->url('public', $heroBanner->image_mobile) }}" sizes="100vw">
                 @endif
-                <img
-                    src="{{ $disk->url($heroBanner->image) }}"
+                <x-ui.responsive-image
+                    :path="$heroBanner->image"
+                    sizes="100vw"
                     alt="{{ $heroBanner->alt }}"
+                    fetchpriority="high"
                     width="{{ $heroDimensions['width'] }}"
                     height="{{ $heroDimensions['height'] }}"
                     class="aspect-21/9 w-full object-cover md:aspect-[21/8]"
-                >
+                />
             </picture>
 
             @if ($heroBanner->title || $heroBanner->subtitle || $heroBanner->button_text)
@@ -136,22 +146,29 @@
 
         <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             @foreach ($categories as $category)
-                <a href="#" data-category-id="{{ $category->id }}" data-category-slug="{{ $category->slug }}" class="group text-center">
-                    {{-- TODO(4.3): real category route once seoPath()/routes exist. --}}
+                <a href="{{ \App\Models\Category::seoPath($category, $category->slug, app()->getLocale()) }}" data-category-id="{{ $category->id }}" class="group text-center">
                     <div class="mx-auto flex aspect-square w-full items-center justify-center overflow-hidden rounded-full bg-surface">
                         @if ($category->image)
-                            <img
-                                src="{{ $disk->url($category->image) }}"
+                            <x-ui.responsive-image
+                                :path="$category->image"
+                                sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
                                 alt="{{ __('home.category_image_alt', ['name' => $category->name]) }}"
                                 width="{{ $categoryDimensions['width'] }}"
                                 height="{{ $categoryDimensions['height'] }}"
                                 loading="lazy"
                                 class="h-full w-full object-cover transition-transform duration-350 ease-smooth group-hover:scale-105 motion-reduce:transition-none"
-                            >
+                            />
                         @else
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10 text-muted" aria-hidden="true">
-                                <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z" />
-                            </svg>
+                            {{-- No image uploaded for this category - the shared
+                                 on-brand placeholder, not a bare icon. --}}
+                            <img
+                                src="{{ $categoryPlaceholder['src'] }}"
+                                alt="{{ __('home.category_image_alt', ['name' => $category->name]) }}"
+                                width="{{ $categoryPlaceholder['width'] }}"
+                                height="{{ $categoryPlaceholder['height'] }}"
+                                loading="lazy"
+                                class="h-full w-full object-cover"
+                            >
                         @endif
                     </div>
                     <p class="mt-3 text-sm font-medium text-ink">{{ $category->name }}</p>
@@ -174,6 +191,7 @@
                         :price="$product['price']"
                         :original-price="$product['originalPrice']"
                         :image="$product['image']"
+                        :image-srcset="$product['imageSrcset']"
                         :image-alt="$product['imageAlt']"
                         :image-width="$product['imageWidth']"
                         :image-height="$product['imageHeight']"
@@ -182,7 +200,6 @@
                         :href="$product['href']"
                         :is-new="$product['isNew']"
                         data-product-id="{{ $product['productId'] }}"
-                        data-product-slug="{{ $product['productSlug'] }}"
                     />
                 @endforeach
             </div>
@@ -196,25 +213,27 @@
         <section class="container pb-16 md:pb-20">
             @if ($midBanner->link)
                 <a href="{{ route('front.banner.click', $midBanner) }}" class="block overflow-hidden rounded-xl">
-                    <img
-                        src="{{ $disk->url($midBanner->image) }}"
+                    <x-ui.responsive-image
+                        :path="$midBanner->image"
+                        sizes="100vw"
                         alt="{{ $midBanner->alt }}"
                         width="{{ $midFooterDimensions['width'] }}"
                         height="{{ $midFooterDimensions['height'] }}"
                         loading="lazy"
                         class="aspect-16/5 w-full object-cover"
-                    >
+                    />
                 </a>
             @else
                 <div class="overflow-hidden rounded-xl">
-                    <img
-                        src="{{ $disk->url($midBanner->image) }}"
+                    <x-ui.responsive-image
+                        :path="$midBanner->image"
+                        sizes="100vw"
                         alt="{{ $midBanner->alt }}"
                         width="{{ $midFooterDimensions['width'] }}"
                         height="{{ $midFooterDimensions['height'] }}"
                         loading="lazy"
                         class="aspect-16/5 w-full object-cover"
-                    >
+                    />
                 </div>
             @endif
         </section>
@@ -234,6 +253,7 @@
                         :price="$product['price']"
                         :original-price="$product['originalPrice']"
                         :image="$product['image']"
+                        :image-srcset="$product['imageSrcset']"
                         :image-alt="$product['imageAlt']"
                         :image-width="$product['imageWidth']"
                         :image-height="$product['imageHeight']"
@@ -242,7 +262,6 @@
                         :href="$product['href']"
                         :is-new="$product['isNew']"
                         data-product-id="{{ $product['productId'] }}"
-                        data-product-slug="{{ $product['productSlug'] }}"
                     />
                 @endforeach
             </div>
@@ -262,20 +281,24 @@
                         {{-- TODO(4.3): real post route once a Front blog controller exists. --}}
                         <div class="aspect-16/10 w-full overflow-hidden rounded-xl bg-surface">
                             @if ($post->featured_image)
-                                <img
-                                    src="{{ $disk->url($post->featured_image) }}"
+                                <x-ui.responsive-image
+                                    :path="$post->featured_image"
+                                    sizes="(min-width: 640px) 33vw, 100vw"
                                     alt="{{ $post->title }}"
                                     width="{{ $postDimensions['width'] }}"
                                     height="{{ $postDimensions['height'] }}"
                                     loading="lazy"
                                     class="h-full w-full object-cover transition-transform duration-350 ease-smooth group-hover:scale-105 motion-reduce:transition-none"
-                                >
+                                />
                             @else
-                                <div class="flex h-full w-full items-center justify-center text-muted" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
-                                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M3 9h18" /><path d="M9 21V9" />
-                                    </svg>
-                                </div>
+                                <img
+                                    src="{{ $postPlaceholder['src'] }}"
+                                    alt="{{ $post->title }}"
+                                    width="{{ $postPlaceholder['width'] }}"
+                                    height="{{ $postPlaceholder['height'] }}"
+                                    loading="lazy"
+                                    class="h-full w-full object-cover"
+                                >
                             @endif
                         </div>
 
@@ -297,25 +320,27 @@
         <section class="container pb-16 md:pb-20">
             @if ($footerBanner->link)
                 <a href="{{ route('front.banner.click', $footerBanner) }}" class="block overflow-hidden rounded-xl">
-                    <img
-                        src="{{ $disk->url($footerBanner->image) }}"
+                    <x-ui.responsive-image
+                        :path="$footerBanner->image"
+                        sizes="100vw"
                         alt="{{ $footerBanner->alt }}"
                         width="{{ $midFooterDimensions['width'] }}"
                         height="{{ $midFooterDimensions['height'] }}"
                         loading="lazy"
                         class="aspect-16/5 w-full object-cover"
-                    >
+                    />
                 </a>
             @else
                 <div class="overflow-hidden rounded-xl">
-                    <img
-                        src="{{ $disk->url($footerBanner->image) }}"
+                    <x-ui.responsive-image
+                        :path="$footerBanner->image"
+                        sizes="100vw"
                         alt="{{ $footerBanner->alt }}"
                         width="{{ $midFooterDimensions['width'] }}"
                         height="{{ $midFooterDimensions['height'] }}"
                         loading="lazy"
                         class="aspect-16/5 w-full object-cover"
-                    >
+                    />
                 </div>
             @endif
         </section>
