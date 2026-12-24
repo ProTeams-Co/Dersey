@@ -46,7 +46,7 @@ it('never upscales a small image and never exceeds the largest configured width'
     $variants->generate('public', 'banners/huge.jpg');
 
     expect($variants->srcset('public', 'brands/small.png'))->toEndWith('/100.webp 100w')->not->toContain(',');
-    expect($variants->srcset('public', 'banners/huge.jpg'))->toEndWith('/1440.webp 1440w');
+    expect($variants->srcset('public', 'banners/huge.jpg'))->toEndWith('/2560.webp 2560w');
     expect($variants->url('public', 'banners/huge.jpg'))->toEndWith('/768.webp');
 });
 

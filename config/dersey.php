@@ -25,7 +25,9 @@ return [
     */
 
     'media' => [
-        'sizes' => [320, 480, 768, 1024, 1440],
+        // The two largest are for full-width banners on big screens; an image
+        // narrower than a size never gets it.
+        'sizes' => [320, 480, 768, 1024, 1440, 1920, 2560],
         'quality' => 78,
     ],
 
