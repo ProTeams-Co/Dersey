@@ -60,14 +60,12 @@
                             <path d="m6 9 6 6 6-6" />
                         </svg>
                     </button>
-                    {{-- TODO(4.3): real category route once seoPath()/routes exist - id/slug carried in data-* until then. --}}
                     <ul id="mobile-accordion-{{ $category->id }}" data-accordion-panel="{{ $category->id }}" hidden class="pb-3 ps-4">
                         @foreach ($category->children as $subcategory)
                             <li>
                                 <a
-                                    href="#"
+                                    href="{{ \App\Models\Category::seoPath($subcategory, $subcategory->slug, app()->getLocale()) }}"
                                     data-category-id="{{ $subcategory->id }}"
-                                    data-category-slug="{{ $subcategory->slug }}"
                                     class="block px-2 py-2 text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none"
                                 >
                                     {{ $subcategory->name }}

@@ -11,10 +11,11 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\Catalog\NavigationService;
+use App\Services\Media\ImageVariants;
 use App\Services\SettingsService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -42,6 +43,8 @@ class HomeController extends Controller
     private const MAX_NEW_PRODUCTS = 8;
 
     private const MAX_POSTS = 3;
+
+    public function __construct(private readonly ImageVariants $imageVariants) {}
 
     public function __invoke(NavigationService $navigation, SettingsService $settings): View
     {
@@ -120,12 +123,13 @@ class HomeController extends Controller
     }
 
     /**
-     * @param  \Closure(\Illuminate\Database\Eloquent\Builder): void  $scope
+     * @param  \Closure(Builder): void  $scope
      * @return Collection<int, array<string, mixed>>
      */
     private function products(\Closure $scope, int $limit, ?Attribute $colorAttribute): Collection
     {
         $query = Product::query()->published()->withCurrentTranslation()->with([
+            'primaryCategory.translations',
             'images',
             'variants.attributeValues.attribute',
             'variants.attributeValues.translations',
@@ -159,17 +163,22 @@ class HomeController extends Controller
             'name' => $product->name,
             'price' => $product->base_price,
             'originalPrice' => $discountPercent ? $product->compare_at_price : null,
-            'image' => $primaryImage ? Storage::disk(config('filesystems.default'))->url($primaryImage->path) : null,
+            'image' => $primaryImage ? $this->imageVariants->url(config('filesystems.default'), $primaryImage->path) : null,
+            'imageSrcset' => $primaryImage ? $this->imageVariants->srcset(config('filesystems.default'), $primaryImage->path) : null,
             'imageAlt' => $primaryImage?->alt ?? $product->name,
             'imageWidth' => $primaryImage?->width,
             'imageHeight' => $primaryImage?->height,
             'discountPercent' => $discountPercent,
             'colors' => $this->productColors($product, $colorAttribute),
-            // TODO(4.3): real product route once seoPath()/routes exist.
-            'href' => '#',
+            // Batch 4.3 - real route now that Product::seoPath()/the
+            // category+product routes exist. Falls back to '#' only for a
+            // product with no primary category at all - shouldn't happen
+            // for anything ->published() actually returns (see
+            // Product::canBePublished()), but a raw seed/factory row could
+            // still violate that outside the real admin publish flow.
+            'href' => Product::seoPath($product, $product->slug, app()->getLocale()) ?? '#',
             'isNew' => $product->is_new,
             'productId' => $product->id,
-            'productSlug' => $product->slug,
         ];
     }
 

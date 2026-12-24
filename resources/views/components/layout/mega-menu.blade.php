@@ -27,13 +27,11 @@
                 <div>
                     <h3 class="text-sm font-semibold text-ink">{{ __('layout.mega_menu.shop_by_type') }}</h3>
                     <ul class="mt-4 space-y-3">
-                        {{-- TODO(4.3): real category route once seoPath()/routes exist - id/slug carried in data-* until then. --}}
                         @foreach ($category->children as $subcategory)
                             <li>
                                 <a
-                                    href="#"
+                                    href="{{ \App\Models\Category::seoPath($subcategory, $subcategory->slug, app()->getLocale()) }}"
                                     data-category-id="{{ $subcategory->id }}"
-                                    data-category-slug="{{ $subcategory->slug }}"
                                     class="text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none"
                                 >
                                     {{ $subcategory->name }}

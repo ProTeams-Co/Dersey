@@ -71,14 +71,12 @@
 
         <div>
             <h3 class="text-sm font-semibold text-ink">{{ __('layout.footer.categories_heading') }}</h3>
-            {{-- TODO(4.3): real category route once seoPath()/routes exist - id/slug carried in data-* until then. --}}
             <ul class="mt-4 space-y-3">
                 @foreach ($categories as $category)
                     <li>
                         <a
-                            href="#"
+                            href="{{ \App\Models\Category::seoPath($category, $category->slug, app()->getLocale()) }}"
                             data-category-id="{{ $category->id }}"
-                            data-category-slug="{{ $category->slug }}"
                             class="text-sm text-muted transition-colors duration-150 ease-smooth hover:text-ink motion-reduce:transition-none"
                         >
                             {{ $category->name }}
