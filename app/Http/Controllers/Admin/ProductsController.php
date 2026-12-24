@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Gender;
 use App\Enums\ProductStatus;
 use App\Exceptions\ProductPublishBlockedException;
+use App\Http\Controllers\Admin\Concerns\HandlesMediaUploads;
 use App\Models\Attribute;
 use App\Models\Brand;
 use App\Models\Category;
@@ -51,6 +52,8 @@ use Illuminate\View\View;
  */
 class ProductsController extends AdminController
 {
+    use HandlesMediaUploads;
+
     private array $pendingRelations = [];
 
     protected function newModel(): Model
@@ -220,7 +223,7 @@ class ProductsController extends AdminController
             // second filtering pass.
             'category_ids' => $categoryIds === null ? null : $this->sanitizeIds($categoryIds),
             'attribute_value_ids' => $attributeValueIds === null ? null : $this->sanitizeIds($attributeValueIds),
-            'seo' => Arr::pull($data, 'seo', null),
+            'seo' => $this->promoteSeoImages(Arr::pull($data, 'seo', null)),
             'status' => Arr::pull($data, 'status', null),
         ];
     }

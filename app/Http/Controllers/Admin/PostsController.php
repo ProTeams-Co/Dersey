@@ -171,7 +171,7 @@ class PostsController extends AdminController
         }
 
         $this->pendingTagIds = Arr::pull($data, 'tag_ids', null);
-        $this->pendingSeo = Arr::pull($data, 'seo', null);
+        $this->pendingSeo = $this->promoteSeoImages(Arr::pull($data, 'seo', null));
     }
 
     protected function afterSave(Model $model, array $data): void

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 class MediaUploadRequest extends FormRequest
 {
@@ -37,9 +38,13 @@ class MediaUploadRequest extends FormRequest
      * element's own `name` attribute into its upload options). Hardcoding
      * "file" here meant every FilePond upload 422'd on a field that was
      * never actually sent.
+     *
+     * Returned in dot notation: a picker's name can be nested
+     * (seo[ar][og_image] arrives as seo.ar.og_image), and both rules() and
+     * $request->file() read that form.
      */
     public function fileFieldName(): string
     {
-        return array_key_first($this->allFiles()) ?? 'file';
+        return array_key_first(Arr::dot($this->allFiles())) ?? 'file';
     }
 }

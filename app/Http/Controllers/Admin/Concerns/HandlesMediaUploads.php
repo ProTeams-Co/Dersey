@@ -56,4 +56,25 @@ trait HandlesMediaUploads
 
         return $permanentPath;
     }
+
+    /**
+     * promoteUpload() for the per-locale og_image of a submitted `seo` array.
+     * An untouched picker submits an empty value; dropping the key keeps the
+     * saved image instead of overwriting it with null.
+     *
+     * @param  array<string, array<string, mixed>>|null  $seo
+     * @return array<string, array<string, mixed>>|null
+     */
+    protected function promoteSeoImages(?array $seo): ?array
+    {
+        foreach ($seo ?? [] as $locale => $fields) {
+            if (empty($fields['og_image'])) {
+                unset($seo[$locale]['og_image']);
+            } else {
+                $seo[$locale]['og_image'] = $this->promoteUpload($fields['og_image'], 'seo');
+            }
+        }
+
+        return $seo;
+    }
 }
