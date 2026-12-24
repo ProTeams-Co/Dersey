@@ -19,16 +19,14 @@ return [
     | Media conversion presets
     |--------------------------------------------------------------------------
     |
-    | Consumed by models that implement Spatie\MediaLibrary\HasMedia when they
-    | register their conversions. Kept here (rather than hardcoded per model)
-    | so every image collection in the app follows the same sizes/formats.
+    | Consumed by App\Services\Media\ImageVariants, which writes one WebP copy
+    | per width for every uploaded image. Re-encoding always strips EXIF.
     |
     */
 
     'media' => [
         'sizes' => [320, 480, 768, 1024, 1440],
-        'formats' => ['webp', 'avif', 'jpeg'],
-        'strip_exif' => true,
+        'quality' => 78,
     ],
 
     /*

@@ -37,4 +37,9 @@ final class CacheKeys
     {
         return VersionedCache::key('category', "facets:{$categoryId}");
     }
+
+    public static function imageVariants(string $disk, string $path): string
+    {
+        return VersionedCache::key('image-variants', "{$disk}:".sha1($path));
+    }
 }

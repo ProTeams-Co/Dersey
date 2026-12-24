@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateImageVariantsJob;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Rules\AttributeValueMustBeColor;
@@ -132,6 +133,8 @@ class ProductImagesController extends Controller
         });
 
         Storage::disk(self::TEMP_UPLOAD_DISK)->delete($tempPath);
+
+        GenerateImageVariantsJob::dispatch($finalDisk, $finalPath);
 
         return response()->json([
             'message' => __('admin.crud.created'),
