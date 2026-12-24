@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Front\BannerClickController;
+use App\Http\Controllers\Front\CategoryController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\LocaleRedirectController;
+use App\Http\Controllers\Front\ProductController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -53,5 +55,24 @@ foreach (array_keys(LaravelLocalization::getSupportedLocales()) as $locale) {
         'middleware' => ['localizationRedirect', 'localizationViewPath', SetLocale::class],
     ], function () {
         Route::get('/', HomeController::class)->name('front.home');
+
+        // Batch 4.3 routing decision - flat, single-segment category URL
+        // (/{locale}/{category-slug}) and a 2-segment product URL scoped
+        // to the PRIMARY category (/{locale}/{category-slug}/{product-slug}).
+        // category_translations.slug is unique per locale GLOBALLY (not
+        // scoped to a parent - verified against the migration), so a bare
+        // slug is enough to resolve any category regardless of its depth
+        // in the tree.
+        //
+        // 🔴 Route-order hazard, documented in CLAUDE.md §14: this single-
+        // segment route matches ANY one-segment path under a locale,
+        // including a future static Page (e.g. /ar/about). No Page route
+        // exists yet (confirmed - no Front\PagesController), so there is
+        // no active collision today. Whoever adds static page routes MUST
+        // register them BEFORE this line, not after - Laravel matches the
+        // first route whose pattern fits, and both are the same shape
+        // (one segment) so only registration order decides which wins.
+        Route::get('/{categorySlug}/{productSlug}', ProductController::class)->name('front.product.show');
+        Route::get('/{categorySlug}', CategoryController::class)->name('front.category.show');
     });
 }
