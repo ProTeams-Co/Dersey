@@ -6,7 +6,6 @@ use App\Enums\InventoryMovementType;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Database\Seeder;
 
@@ -34,6 +33,16 @@ use Illuminate\Database\Seeder;
  * setting stock_quantity directly, so every seeded variant also gets a
  * real opening InventoryMovement row ("حركات مخزون تاريخية" from the
  * batch spec) instead of starting from an unexplained number.
+ *
+ * Does NOT create any ProductImage rows (removed a seedImages() method
+ * that used to do this) - it only ever wrote ProductImageFactory's fake
+ * random-UUID path, which never corresponded to a real file on any disk
+ * (storage/app/public/products/ stayed empty regardless of how many times
+ * this ran), so every seeded product showed a broken <img> everywhere its
+ * gallery/card rendered. Leaving products with zero real images is the
+ * correct state now that the front-end has a real "no image" placeholder
+ * fallback (Batch 4.3) - a product with none simply shows that, instead
+ * of a fake path pointing nowhere.
  */
 class VariantSeeder extends Seeder
 {
@@ -72,8 +81,6 @@ class VariantSeeder extends Seeder
                     );
                 }
             }
-
-            $this->seedImages($product, $colorAttributeId);
         }
     }
 
@@ -105,30 +112,5 @@ class VariantSeeder extends Seeder
         }
 
         return $variants;
-    }
-
-    private function seedImages(Product $product, int $colorAttributeId): void
-    {
-        $colorValueIds = $product->variants()
-            ->with('attributeValues')
-            ->get()
-            ->flatMap(fn ($variant) => $variant->attributeValues->where('attribute_id', $colorAttributeId))
-            ->pluck('id')
-            ->unique()
-            ->values();
-
-        $imageCount = fake()->numberBetween(3, 5);
-
-        for ($i = 0; $i < $imageCount; $i++) {
-            ProductImage::factory()
-                ->when($i === 0, fn ($factory) => $factory->primary())
-                ->create([
-                    'product_id' => $product->id,
-                    'color_value_id' => $colorValueIds->isNotEmpty()
-                        ? $colorValueIds->get($i % $colorValueIds->count())
-                        : null,
-                    'sort' => $i,
-                ]);
-        }
     }
 }

@@ -26,7 +26,12 @@ class PostSeeder extends Seeder
             $post = Post::create([
                 'post_category_id' => $categoryIds[$index % count($categoryIds)] ?? null,
                 'author_id' => $authorId,
-                'featured_image' => 'media/blog/post-'.($index + 1).'.jpg',
+                // Not a fake path (e.g. 'media/blog/post-N.jpg') - that
+                // used to point at a file that never existed on any disk,
+                // showing a broken <img> everywhere this post rendered.
+                // null lets the front-end's real "no image" placeholder
+                // (Batch 4.3) do its job instead.
+                'featured_image' => null,
                 'status' => $data['status'],
                 'published_at' => $data['published_at'],
                 'views_count' => $data['status'] === PostStatus::Published ? random_int(50, 3000) : 0,

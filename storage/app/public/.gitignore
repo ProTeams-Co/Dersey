@@ -1,2 +1,10 @@
 *
 !.gitignore
+
+# Seed-data placeholder assets (BannerSeeder) - checked in deliberately,
+# unlike every other file under this disk (real uploads never belong in
+# git). Without this exception, a fresh clone/deploy would seed banners
+# pointing at files that only ever existed on this one machine - the exact
+# bug this override exists to prevent. See banners/.gitignore for the
+# actual file-level exceptions.
+!banners/

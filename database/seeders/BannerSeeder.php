@@ -19,7 +19,16 @@ class BannerSeeder extends Seeder
             $banner = Banner::create([
                 'position' => $data['position'],
                 'image' => $data['image'],
-                'image_mobile' => $data['image_mobile'],
+                // No mobile-cropped placeholder was ever uploaded for
+                // any position - null, not the desktop image reused, so
+                // this honestly reflects "no mobile-specific asset
+                // provided" rather than implying one exists. <picture>'s
+                // own <source> is only emitted when image_mobile is set
+                // (see home.blade.php), so null here just means mobile
+                // visitors get the same <img> desktop viewers do - the
+                // same graceful fallback the front-end already had before
+                // this seeder ever ran real data.
+                'image_mobile' => null,
                 'link' => $data['link'],
                 'sort' => $sort,
                 'is_active' => true,
@@ -53,7 +62,14 @@ class BannerSeeder extends Seeder
         return [
             [
                 'position' => BannerPosition::Hero,
-                'image' => 'media/banners/hero-1.jpg', 'image_mobile' => 'media/banners/hero-1-mobile.jpg',
+                // Was 'media/banners/hero-1.jpg' - never a real file on any
+                // disk (storage/app/public/media/ doesn't exist at all).
+                // Points at the on-brand placeholder asset instead - see
+                // storage/app/public/banners/placeholder-hero.png (copied
+                // from public/assets/images/Image_placeholder_banner.png,
+                // the file the store owner uploaded sized for exactly this
+                // position - 2400x960, matching Hero's aspect-21/9 box).
+                'image' => 'banners/placeholder-hero.png',
                 'link' => '/collections/summer',
                 'title_ar' => 'تشكيلة الصيف وصلت', 'title_en' => 'Summer Collection Has Arrived',
                 'subtitle_ar' => 'خصومات تصل لـ30%', 'subtitle_en' => 'Discounts up to 30%',
@@ -62,7 +78,10 @@ class BannerSeeder extends Seeder
             ],
             [
                 'position' => BannerPosition::Mid,
-                'image' => 'media/banners/mid-1.jpg', 'image_mobile' => 'media/banners/mid-1-mobile.jpg',
+                // Was 'media/banners/mid-1.jpg' - same fake-path problem.
+                // placeholder-wide.png (2400x750) matches Mid/Footer's
+                // shared aspect-16/5 box - see home.blade.php.
+                'image' => 'banners/placeholder-wide.png',
                 'link' => '/collections/men',
                 'title_ar' => 'تشكيلة الرجالي الجديدة', 'title_en' => 'New Men\'s Collection',
                 'subtitle_ar' => 'أحدث الموديلات', 'subtitle_en' => 'The latest styles',
@@ -71,7 +90,7 @@ class BannerSeeder extends Seeder
             ],
             [
                 'position' => BannerPosition::Footer,
-                'image' => 'media/banners/footer-1.jpg', 'image_mobile' => 'media/banners/footer-1-mobile.jpg',
+                'image' => 'banners/placeholder-wide.png',
                 'link' => '/newsletter',
                 'title_ar' => 'اشترك في نشرتنا البريدية', 'title_en' => 'Subscribe to Our Newsletter',
                 'subtitle_ar' => 'كن أول من يعرف عروضنا', 'subtitle_en' => 'Be the first to know about our offers',
@@ -80,7 +99,14 @@ class BannerSeeder extends Seeder
             ],
             [
                 'position' => BannerPosition::Category,
-                'image' => 'media/banners/category-1.jpg', 'image_mobile' => 'media/banners/category-1-mobile.jpg',
+                // No dedicated size was ever specified for this position
+                // (BannerPosition::Category has zero front-end consumers
+                // right now - CLAUDE.md §19/Batch 4.1's own dead-position
+                // note), so there is no placeholder purpose-built for it.
+                // Reusing the wide one is a judgment call, not a confirmed
+                // fit - revisit once a real Category-position placement
+                // exists to size against.
+                'image' => 'banners/placeholder-wide.png',
                 'link' => '/categories/dresses',
                 'title_ar' => 'فساتين السهرة', 'title_en' => 'Evening Dresses',
                 'subtitle_ar' => 'إطلالة مميزة لكل مناسبة', 'subtitle_en' => 'A standout look for every occasion',
