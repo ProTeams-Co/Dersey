@@ -5,7 +5,12 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
-/.claude
+# Everything under .claude stays local (settings, locks, third-party skills)
+# except the project's own skill, which is shared like CLAUDE.md.
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/dersey-ui/
 /.fleet
 /.idea
 /.nova
