@@ -34,6 +34,9 @@ const modules = {
     'mobile-nav': () => import('./modules/mobile-nav'),
     'cart-drawer': () => import('./modules/cart-drawer'),
     search: () => import('./modules/search'),
+    'catalog-filters': () => import('./modules/catalog-filters'),
+    'product-variant-picker': () => import('./modules/product-variant-picker'),
+    'product-reviews': () => import('./modules/product-reviews'),
 };
 
 $(function () {
