@@ -21,6 +21,7 @@
 /node_modules
 /public/build
 /public/hot
+/public/assets/_PLACEHOLDER_NOT_FOR_PRODUCTION/
 /public/storage
 /storage/*.key
 /storage/pail

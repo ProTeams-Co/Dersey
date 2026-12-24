@@ -59,5 +59,8 @@ class DatabaseSeeder extends Seeder
             SearchLogSeeder::class,
             RedirectSeeder::class,
         ]);
+
+        // Last: fills in photos for the products and hero banner seeded above.
+        $this->call(PlaceholderImageSeeder::class);
     }
 }
